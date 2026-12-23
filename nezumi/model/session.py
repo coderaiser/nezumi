@@ -18,7 +18,7 @@ def create_generate(*, ensure=ensure_model, runner=None, request_of=None):
         os.environ.setdefault('RUST_LOG', 'error')
         path = Path(ensure())
         which = Which.GGUF(quantized_model_id=str(path.parent), quantized_filename=path.name)
-        return (runner or Runner)(which=which)  # ty: ignore[invalid-argument-type]
+        return (runner or Runner)(which=which, prefix_cache_n=0)  # ty: ignore[invalid-argument-type]
 
     def generate(prompt, attempt):
         model = load()

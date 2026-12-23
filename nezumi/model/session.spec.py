@@ -7,8 +7,9 @@ from nezumi.model.session import create_generate
 
 def _deps(replies):
     class Runner:
-        def __init__(self, which):
+        def __init__(self, which, prefix_cache_n):
             self.which = which
+            self.prefix_cache_n = prefix_cache_n
 
         def send_chat_completion_request(self, request):
             replies.append(request)
@@ -50,4 +51,20 @@ def _(t):
     result = [(request.temperature, len(request.messages)) for request in requests]
     expected = [(0, 1), (1.3, 1)]
     t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: session: no cache of prompts')
+def _(t):
+    options = {}
+
+    def runner(**kwargs):
+        options.update(kwargs)
+        return _deps([])(**kwargs)
+
+    create_generate(ensure=stub().returns('/c/m.gguf'), runner=runner, request_of=SimpleNamespace)(
+        'name it', 0
+    )
+    result = options['prefix_cache_n']
+    t.equal(result, 0)
     t.end()
