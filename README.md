@@ -67,6 +67,7 @@ with the file, the code, the name and the seconds. `SPLIN_PROGRESS_BAR_COLOR` ch
 | `-v`, `--version` | off | print the version |
 | `-f`, `--format` | `progress_bar` | a [splin](https://github.com/coderaiser/splin) formatter |
 | `--fix` | off | apply the fixes |
+| `--trace` | off | write a JSON line for every name to `.nezumi-trace.jsonl`: code, prompts, replies, why a reply is rejected |
 
 A directory is searched for `*.py` files. Hidden directories, `__pycache__` and `fixture`
 directories are skipped. A file named on the command line is always linted.
@@ -208,7 +209,7 @@ emails = map(get_email, users)
 ```
 
 No call to the model when the shape of the `lambda` gives the name. A predicate with `not` never
-gets `not` in its name.
+gets `not` or `non` in its name.
 
 #### Tuple and entry
 

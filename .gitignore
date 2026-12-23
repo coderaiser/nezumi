@@ -9,3 +9,4 @@ ruff_cache/
 .pytest_cache/
 uv.lock
 .idea
+.nezumi-trace.jsonl

@@ -1,4 +1,6 @@
 import argparse
+import contextlib
+import json
 import os
 import sys
 from importlib.metadata import version
@@ -18,6 +20,7 @@ NO_FILES = 3
 NO_FORMATTER = 5
 
 PURPLE = '#7C3AED'
+TRACE = '.nezumi-trace.jsonl'
 
 HELP = """Usage: nezumi [options] [path]
 
@@ -26,6 +29,7 @@ Options:
   -v, --version       print the version
   -f, --format NAME   a splin formatter (default: progress_bar, stream on CI)
       --fix           apply the fixes
+      --trace         write the prompts and replies to .nezumi-trace.jsonl
 """
 
 
@@ -44,6 +48,7 @@ def _parse(argv):
     parser.add_argument('-v', '--version', action='store_true')
     parser.add_argument('-f', '--format')
     parser.add_argument('--fix', action='store_true')
+    parser.add_argument('--trace', action='store_true')
     parser.add_argument('paths', nargs='*')
     return parser.parse_intermixed_args(argv)
 
@@ -84,14 +89,26 @@ def _log_of(path, err):
     return log
 
 
-def _lint(files, *, formatter, out, err, **options):
+def _trace_of(path, file):
+    if not file:
+        return None
+
+    def trace(entry):
+        file.write(json.dumps({'path': str(path), **entry}, ensure_ascii=False) + '\n')
+        file.flush()
+
+    return trace
+
+
+def _lint(files, *, formatter, out, err, trace_file, **options):
     errors_count = files_count = 0
     for index, path in enumerate(files):
         source, places = '', []
         try:
             source = path.read_bytes().decode()
             log = _log_of(path, err)
-            code, places = nezumi(source, is_test=_is_test(path), log=log, **options)
+            trace = _trace_of(path, trace_file)
+            code, places = nezumi(source, is_test=_is_test(path), log=log, trace=trace, **options)
             if code != source:
                 path.write_bytes(code.encode())
         except (ParseError, UnicodeDecodeError, OSError) as error:
@@ -145,12 +162,14 @@ def main(argv, *, out=None, err=None, generate=None):
     except NoFilesError as error:
         err.write(f"nezumi: No files matching the pattern '{error}' were found\n")
         return NO_FILES
-    found = _lint(
-        files,
-        fix=args.fix,
-        formatter=formatter,
-        out=out,
-        err=err,
-        generate=generate or create_generate(),
-    )
+    with Path(TRACE).open('w') if args.trace else contextlib.nullcontext() as trace_file:
+        found = _lint(
+            files,
+            fix=args.fix,
+            formatter=formatter,
+            out=out,
+            err=err,
+            trace_file=trace_file,
+            generate=generate or create_generate(),
+        )
     return FOUND if found and not args.fix else OK

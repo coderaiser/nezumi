@@ -1,3 +1,4 @@
+import io
 import os
 
 from tapify import stub, test
@@ -18,9 +19,10 @@ def _llama(requests, options=None):
     return Llama
 
 
-def _generate(requests, options=None):
+def _generate(requests, options=None, err=None):
     ensure = stub().returns('/c/m.gguf')
-    return create_generate(ensure=ensure, llama=_llama(requests, options))
+    err = err or io.StringIO()
+    return create_generate(ensure=ensure, llama=_llama(requests, options), err=err, is_ci=False)
 
 
 @test('nezumi: session: reply')
@@ -34,7 +36,7 @@ def _(t):
 @test('nezumi: session: the model loads once')
 def _(t):
     ensure = stub().returns('/c/m.gguf')
-    generate = create_generate(ensure=ensure, llama=_llama([]))
+    generate = create_generate(ensure=ensure, llama=_llama([]), err=io.StringIO())
     generate('one', 0)
     generate('two', 0)
     t.called_once(ensure)
@@ -69,4 +71,27 @@ def _(t):
     result = [options['model_path'], options['n_threads']]
     expected = ['/c/m.gguf', os.cpu_count()]
     t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: session: a line while the model loads, once')
+def _(t):
+    err = io.StringIO()
+    generate = _generate([], err=err)
+    generate('one', 0)
+    generate('two', 0)
+    result = err.getvalue()
+    expected = '\r\x1b[2Knezumi: loading the model\n'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: session: loading on CI: no terminal codes')
+def _(t):
+    err = io.StringIO()
+    ensure = stub().returns('/c/m.gguf')
+    create_generate(ensure=ensure, llama=_llama([]), err=err, is_ci=True)('one', 0)
+    result = err.getvalue()
+    expected = 'nezumi: loading the model\n'
+    t.equal(result, expected)
     t.end()

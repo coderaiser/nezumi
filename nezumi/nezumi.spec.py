@@ -340,3 +340,70 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.ok('def is_blank(line):' in code)
     t.end()
+
+
+def _traced(source, generate):
+    entries = []
+    nezumi(source, fix=True, generate=generate, trace=entries.append)
+    return entries
+
+
+@test('nezumi: trace: every reply and why it is rejected')
+def _(t):
+    source = 'is_big = 1\na = filter(lambda line: not line.strip(), lines)\n'
+    replies = ['?', 'is_big', 'is_not_blank', 'is_blank']
+
+    def generate(prompt, attempt):
+        return replies[attempt]
+
+    entry = _traced(source, generate)[0]
+    result = [(item['reply'], item['rejected']) for item in entry['attempts']]
+    expected = [
+        ('?', 'invalid'),
+        ('is_big', 'taken'),
+        ('is_not_blank', 'banned'),
+        ('is_blank', None),
+    ]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: trace: the code, the prompt and the name')
+def _(t):
+    entry = _traced('a = filter(lambda x: x > 1, items)\n', _reply('is_big'))[0]
+    prompt = entry['attempts'][0]['prompt']
+    result = [entry['code'], entry['name'], entry['source'], 'lambda x: x > 1' in prompt]
+    expected = ['lambda x: x > 1', 'is_big', 'model', True]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: trace: a name without the model')
+def _(t):
+    source = 'a = filter(lambda x: x > 0, items)\nb = map(lambda a, b: (a, b), x, y)\n'
+    result = [(item['name'], item['source']) for item in _traced(source, _reply('no'))]
+    expected = [('is_positive', 'simple'), ('create_a_b_tuple', 'mechanical')]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: trace: the description of a regex')
+def _(t):
+    source = "import re\n\na = re.match('a+', name)\n"
+    entry = _traced(source, _reply('LETTERS'))[0]
+    result = entry['description']
+    expected = 'LETTERS'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: a negation is not named with non')
+def _(t):
+    source = 'a = filter(lambda line: not line.strip(), lines)\n'
+
+    def generate(prompt, attempt):
+        return 'is_blank' if attempt else 'is_non_empty'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def is_blank(line):' in code)
+    t.end()

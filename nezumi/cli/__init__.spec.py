@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -222,4 +223,25 @@ def _(t):
 @test('nezumi: cli: no CI: no log')
 def _(t):
     t.not_ok('nezumi: a.py: lambda' in _log_of())
+    t.end()
+
+
+@test('nezumi: cli: trace: a JSON line for every name')
+def _(t):
+    files = {'a.py': SOURCE, '.nezumi-trace.jsonl': 'old\n'}
+    _code, _output, found = _run(['a.py', '--trace', '-f', 'dump'], files)
+    lines = [json.loads(line) for line in found['.nezumi-trace.jsonl'].splitlines()]
+    result = [(line['path'], line['name']) for line in lines]
+    expected = [('a.py', 'get_positive')]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: cli: no trace without the flag')
+def _(t):
+    files = {'a.py': SOURCE, '.nezumi-trace.jsonl': 'old\n'}
+    _code, _output, found = _run(['a.py', '-f', 'dump'], files)
+    result = found['.nezumi-trace.jsonl']
+    expected = 'old\n'
+    t.equal(result, expected)
     t.end()

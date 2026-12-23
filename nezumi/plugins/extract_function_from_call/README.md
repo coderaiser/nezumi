@@ -82,7 +82,7 @@ emails = map(get_email, users)
 ```
 
 No call to the model when the shape of the `lambda` gives the name. A predicate with `not` never
-gets `not` in its name.
+gets `not` or `non` in its name.
 
 ## Tuple and entry
 

@@ -1,5 +1,6 @@
 import functools
 import os
+import sys
 
 lazy from llama_cpp import Llama
 
@@ -10,13 +11,16 @@ MAX_NAME_TOKENS = 16
 CONTEXT_SIZE = 4096
 
 
-def create_generate(*, ensure=ensure_model, llama=None):
+def create_generate(*, ensure=ensure_model, llama=None, err=None, is_ci=None):
     """The model loads on the first request, a run without places does not pay for it."""
 
     @functools.cache
     def load():
+        path = str(ensure())
+        clear = '' if (os.environ.get('CI') if is_ci is None else is_ci) else '\r\x1b[2K'
+        print(f'{clear}nezumi: loading the model', file=err or sys.stderr, flush=True)
         return (llama or Llama)(
-            model_path=str(ensure()),
+            model_path=path,
             n_ctx=CONTEXT_SIZE,
             n_threads=os.cpu_count(),
             verbose=False,

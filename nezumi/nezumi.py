@@ -44,6 +44,12 @@ def _fallback(record, taken):
     return None if name in taken else name
 
 
+def _rejection(record, reply, name, taken):
+    if name:
+        return 'banned' if set(record.get('banned', ())) & set(name.split('_')) else None
+    return 'taken' if reply in taken or is_padded(reply, taken) else 'invalid'
+
+
 def _simple(record, taken, log):
     name = record.get('simple')
     if not name or name in taken:
@@ -68,30 +74,34 @@ def _with_rejected(prompt, rejected):
     return f'{prompt}\nRejected: {names}. Add a word from the parameters or the code.'
 
 
-def _prompt_of(record, taken, generate):
+def _prompt_of(record, taken, generate, entry):
     avoid = ', '.join(sorted(taken & record['seen']))
     if 'question' not in record:
         return record['prompt'](avoid)
     description = generate(record['question'], 0, max_tokens=DESCRIPTION_TOKENS)
+    entry['description'] = description
     return record['prompt'](avoid, description)
 
 
-def _ask(record, taken, generate):
-    prompt = _prompt_of(record, taken, generate)
+def _ask(record, taken, generate, entry):
+    prompt = _prompt_of(record, taken, generate, entry)
     rejected = []
     for attempt in range(ATTEMPTS):
-        reply = generate(_with_rejected(prompt, rejected), attempt)
+        asked = _with_rejected(prompt, rejected)
+        reply = generate(asked, attempt)
         name = _VALIDATORS[record['style']](reply, taken)
-        if name and record.get('banned') not in name.split('_'):
+        rejection = _rejection(record, reply, name, taken)
+        entry['attempts'].append({'prompt': asked, 'reply': reply, 'rejected': rejection})
+        if not rejection:
             return name
-        if (reply in taken or is_padded(reply, taken)) and reply not in rejected:
+        if rejection == 'taken' and reply not in rejected:
             rejected.append(reply)
     return None
 
 
-def _timed_ask(record, taken, generate, log):
+def _timed_ask(record, taken, generate, log, entry):
     started = time.monotonic()
-    name = _ask(record, taken, generate) or _fallback(record, taken)
+    name = _ask(record, taken, generate, entry) or _fallback(record, taken)
     name = name and _with_prefix(record, name)
     if log:
         seconds = time.monotonic() - started
@@ -99,7 +109,19 @@ def _timed_ask(record, taken, generate, log):
     return name
 
 
-def _name(source, records, generate, log):
+def _choose(source, record, taken, generate, log):
+    entry = {'code': record['key'], 'source': 'mechanical', 'attempts': []}
+    name = _mechanical(record, source, taken)
+    if not name:
+        entry['source'] = 'simple'
+        name = _simple(record, taken, log)
+    if not name:
+        entry['source'] = 'model'
+        name = _timed_ask(record, taken, generate, log, entry)
+    return name, {**entry, 'name': name}
+
+
+def _name(source, records, generate, *, log, trace):
     """Every rule takes its names from one list."""
     names = {}
     taken = taken_names(source)
@@ -109,8 +131,9 @@ def _name(source, records, generate, log):
         if key in names:
             continue
         record['seen'] = own
-        name = _mechanical(record, source, taken) or _simple(record, taken, log)
-        name = name or _timed_ask(record, taken, generate, log)
+        name, entry = _choose(source, record, taken, generate, log)
+        if trace:
+            trace(entry)
         if name:
             names[key] = name
             taken.add(name)
@@ -127,7 +150,7 @@ def nezumi(source, *, fix, generate, **options):
     """'generate(prompt, attempt)' is the reply of the model."""
     is_test = options.get('is_test', False)
     found = _find(source)
-    names = _name(source, found, generate, options.get('log'))
+    names = _name(source, found, generate, log=options.get('log'), trace=options.get('trace'))
     _, places = _run(source, names, fix=False, is_test=is_test)
     if not fix or not places:
         return source, places

@@ -86,7 +86,7 @@ def report(path, options):
         'style': 'getter' if method in _KEY_ARGUMENT else 'function',
         'mechanical': mechanical_name(path.parent, function),
         'simple': simple_name(method, function),
-        'banned': 'not' if is_negation(function) else None,
+        'banned': ('not', 'non') if is_negation(function) else (),
         'prompt': lambda avoid: build_prompt(method, context, source, avoid),
     }
 
