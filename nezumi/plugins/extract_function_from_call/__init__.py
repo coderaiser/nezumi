@@ -8,6 +8,7 @@ from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT, add_import
 from nezumi.plugins._lambda import extract_function, is_outer_first, name_of, path_of
 from nezumi.plugins._locals import passed_locals
 from nezumi.plugins.extract_function_from_call._mechanical import mechanical_name, negated
+from nezumi.plugins.extract_function_from_call._simple import is_negation, simple_name
 from nezumi.plugins.extract_function_from_call.prompt import build_prompt
 
 _FIRST_ARGUMENT = ('map', 'filter')
@@ -84,6 +85,8 @@ def report(path, options):
         'key': source,
         'style': 'getter' if method in _KEY_ARGUMENT else 'function',
         'mechanical': mechanical_name(path.parent, function),
+        'simple': simple_name(method, function),
+        'banned': 'not' if is_negation(function) else None,
         'prompt': lambda avoid: build_prompt(method, context, source, avoid),
     }
 

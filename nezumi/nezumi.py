@@ -44,6 +44,15 @@ def _fallback(record, taken):
     return None if name in taken else name
 
 
+def _simple(record, taken, log):
+    name = record.get('simple')
+    if not name or name in taken:
+        return None
+    if log:
+        log(f'{record["key"]} -> {name} (0s)')
+    return name
+
+
 def _with_prefix(record, name):
     prefix = record.get('prefix')
     words = name.split('_')
@@ -73,7 +82,7 @@ def _ask(record, taken, generate):
     for attempt in range(ATTEMPTS):
         reply = generate(_with_rejected(prompt, rejected), attempt)
         name = _VALIDATORS[record['style']](reply, taken)
-        if name:
+        if name and record.get('banned') not in name.split('_'):
             return name
         if (reply in taken or is_padded(reply, taken)) and reply not in rejected:
             rejected.append(reply)
@@ -100,7 +109,8 @@ def _name(source, records, generate, log):
         if key in names:
             continue
         record['seen'] = own
-        name = _mechanical(record, source, taken) or _timed_ask(record, taken, generate, log)
+        name = _mechanical(record, source, taken) or _simple(record, taken, log)
+        name = name or _timed_ask(record, taken, generate, log)
         if name:
             names[key] = name
             taken.add(name)

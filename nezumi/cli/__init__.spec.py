@@ -8,7 +8,7 @@ from tapify import stub, test
 
 from nezumi.cli import main
 
-SOURCE = 'kept = filter(lambda x: x > 0, items)\n'
+SOURCE = 'kept = filter(lambda x: x > 1, items)\n'
 
 
 class _Terminal(io.StringIO):
@@ -215,7 +215,7 @@ def _log_of(**env):
 
 @test('nezumi: cli: CI: log of the model')
 def _(t):
-    t.ok('nezumi: a.py: lambda x: x > 0 -> ' in _log_of(CI='1'))
+    t.ok('nezumi: a.py: lambda x: x > 1 -> ' in _log_of(CI='1'))
     t.end()
 
 

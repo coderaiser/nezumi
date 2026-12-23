@@ -2,8 +2,8 @@ from tapify import stub, test
 
 from nezumi import nezumi
 
-SOURCE = 'kept = filter(lambda x: x > 0, items)\n'
-FIXED = 'def is_positive(x):\n    return x > 0\n\n\nkept = filter(is_positive, items)\n'
+SOURCE = 'kept = filter(lambda x: x > 1, items)\n'
+FIXED = 'def is_positive(x):\n    return x > 1\n\n\nkept = filter(is_positive, items)\n'
 
 
 @test('nezumi: fix')
@@ -59,7 +59,7 @@ def _(t):
 @test('nezumi: two rules share the list of names')
 def _(t):
     source = (
-        'a = filter(lambda x: x > 0, items)\n'
+        'a = filter(lambda x: x > 1, items)\n'
         "b = createTypeChecker([('+: node', lambda y: y > 1)])\n"
     )
 
@@ -140,7 +140,7 @@ def _(t):
 
 @test('nezumi: a taken name is told to the model')
 def _(t):
-    source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
+    source = 'a = filter(lambda x: x > 1, items)\nb = filter(lambda x: x > 2, items)\n'
 
     def generate(prompt, attempt):
         return 'is_big' if 'Rejected: is_positive' in prompt else 'is_positive'
@@ -198,7 +198,7 @@ def _(t):
 def _(t):
     lines = []
     nezumi(SOURCE, fix=True, generate=stub().returns('is_positive'), log=lines.append)
-    t.ok(lines[0].startswith('lambda x: x > 0 -> is_positive ('))
+    t.ok(lines[0].startswith('lambda x: x > 1 -> is_positive ('))
     t.end()
 
 
@@ -206,7 +206,7 @@ def _(t):
 def _(t):
     lines = []
     nezumi(SOURCE, fix=True, generate=stub().returns('positive'), log=lines.append)
-    t.ok(lines[0].startswith('lambda x: x > 0 -> no name ('))
+    t.ok(lines[0].startswith('lambda x: x > 1 -> no name ('))
     t.end()
 
 
@@ -226,7 +226,7 @@ def _(t):
 
 @test('nezumi: a taken name with a filler word is told to the model')
 def _(t):
-    source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
+    source = 'a = filter(lambda x: x > 1, items)\nb = filter(lambda x: x > 2, items)\n'
 
     def generate(prompt, attempt):
         if 'Rejected: is_positive_value' in prompt:
@@ -254,7 +254,7 @@ def _(t):
 
 @test('nezumi: a taken name: the model is asked for a word from the code')
 def _(t):
-    source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
+    source = 'a = filter(lambda x: x > 1, items)\nb = filter(lambda x: x > 2, items)\n'
     prompts = []
 
     def generate(prompt, attempt):
@@ -307,4 +307,36 @@ def _(t):
     lines = []
     nezumi(source, fix=True, generate=_reply('UPPERCASE_LETTER'), log=lines.append)
     t.ok('-> IS_UPPERCASE_PATTERN' in lines[0])
+    t.end()
+
+
+@test('nezumi: a simple name needs no model')
+def _(t):
+    source = 'a = filter(lambda x: x > 0, items)\n'
+
+    def generate(prompt, attempt):
+        raise AssertionError(prompt)
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def is_positive(x):' in code)
+    t.end()
+
+
+@test('nezumi: a simple name that is taken: ask the model')
+def _(t):
+    source = 'is_positive = 1\na = filter(lambda x: x > 0, items)\n'
+    code, _places = nezumi(source, fix=True, generate=_reply('is_big'))
+    t.ok('def is_big(x):' in code)
+    t.end()
+
+
+@test('nezumi: a negation is not named with not')
+def _(t):
+    source = 'a = filter(lambda line: not line.strip(), lines)\n'
+
+    def generate(prompt, attempt):
+        return 'is_blank' if attempt else 'is_not_blank'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def is_blank(line):' in code)
     t.end()

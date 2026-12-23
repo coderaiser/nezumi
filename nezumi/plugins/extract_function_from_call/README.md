@@ -57,6 +57,33 @@ kept = filterfalse(is_space, items)
 
 No call to the model. The import of `filterfalse` is added when it is missing.
 
+## Simple names
+
+### 📛 Example of incorrect code
+
+```py
+kept = filter(lambda x: x > 0, items)
+emails = map(lambda user: user.email, users)
+```
+
+### 🍏 Example of correct code
+
+```py
+def is_positive(x):
+    return x > 0
+
+
+def get_email(user):
+    return user.email
+
+
+kept = filter(is_positive, items)
+emails = map(get_email, users)
+```
+
+No call to the model when the shape of the `lambda` gives the name. A predicate with `not` never
+gets `not` in its name.
+
 ## Tuple and entry
 
 ### 📛 Example of incorrect code

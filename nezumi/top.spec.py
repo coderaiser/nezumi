@@ -79,8 +79,8 @@ def _(t):
 @test(f'{NAME}: the same def is used once')
 def _(t):
     source = (
-        'def f(a):\n    return map(lambda x: x.b, a)\n\n\n'
-        'def g(a):\n    return min(a, key=lambda x: x.b)\n'
+        'def f(a):\n    return map(lambda x: x[1], a)\n\n\n'
+        'def g(a):\n    return min(a, key=lambda x: x[1])\n'
     )
     result = _fix(source).count('def get_position')
     t.equal(result, 1)
@@ -89,22 +89,22 @@ def _(t):
 
 @test(f'{NAME}: an import that comes after the def')
 def _(t):
-    source = 'a = map(lambda x: x.c, b)\nd = filter(lambda e: not f(e), b)\n'
+    source = 'a = map(lambda x: x[0], b)\nd = filter(lambda e: not f(e), b)\n'
     t.ok(_fix(source).startswith('from itertools import filterfalse\n\n\ndef get_position'))
     t.end()
 
 
 @test(f'{NAME}: key: a noun gets the get_ prefix')
 def _(t):
-    code = _fix('sorted(a, key=lambda x: x.c)\n', name='position')
+    code = _fix('sorted(a, key=lambda x: x[0])\n', name='position')
     t.ok('def get_position(x):' in code)
     t.end()
 
 
 @test(f'{NAME}: key: another verb is asked again')
 def _(t):
-    code = _fix('sorted(a, key=lambda x: x.c)\n', name='to_path_node')
-    expected = 'sorted(a, key=lambda x: x.c)\n'
+    code = _fix('sorted(a, key=lambda x: x[0])\n', name='to_path_node')
+    expected = 'sorted(a, key=lambda x: x[0])\n'
     t.equal(code, expected)
     t.end()
 
@@ -148,7 +148,7 @@ def _(t):
 
 @test(f'{NAME}: a test file: one def for the same lambda')
 def _(t):
-    source = 'a = map(lambda x: x.c, b)\nd = min(b, key=lambda x: x.c)\n'
+    source = 'a = map(lambda x: x[0], b)\nd = min(b, key=lambda x: x[0])\n'
     result = _fix(source, is_test=True).count('def get_position')
     t.equal(result, 1)
     t.end()
@@ -156,10 +156,10 @@ def _(t):
 
 @test(f'{NAME}: two defs keep the order')
 def _(t):
-    source = 'import os\n\na = map(lambda x: x.c, b)\nd = min(b, key=lambda x: x.e)\n'
+    source = 'import os\n\na = map(lambda x: x[0], b)\nd = min(b, key=lambda x: x[2])\n'
 
     def generate(prompt, attempt):
-        return 'get_e' if 'Lambda: lambda x: x.e' in prompt else 'get_c'
+        return 'get_e' if 'Lambda: lambda x: x[2]' in prompt else 'get_c'
 
     code, _ = nezumi(source, fix=True, generate=generate)
     t.ok(code.index('def get_c') < code.index('def get_e') < code.index('a = map'))
@@ -204,7 +204,7 @@ def _(t):
 
 @test(f'{NAME}: an empty name is not a name')
 def _(t):
-    source = 'sorted(a, key=lambda x: x.c)\n'
+    source = 'sorted(a, key=lambda x: x[0])\n'
     result = _fix(source, name='not a name')
     t.equal(result, source)
     t.end()
