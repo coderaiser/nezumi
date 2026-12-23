@@ -50,3 +50,28 @@ def _(t):
 
     t.not_ok(out.getvalue())
     t.end()
+
+
+@test('nezumi: progress: one line for transfer and reconstruction')
+def _(t):
+    out = io.StringIO()
+    bar = _bar(out)
+    bar.update_transfer(70)
+    bar.set_transfer_postfix_str('1MB/s', refresh=False)
+    bar.update(50)
+    written = out.getvalue()
+    bar.close()
+    expected = '\rnezumi: downloading model... 70%'
+    t.equal(written, expected)
+    t.end()
+
+
+@test('nezumi: progress: compressed transfer ends with reconstruction')
+def _(t):
+    out = io.StringIO()
+    with _bar(out) as bar:
+        bar.update_transfer(60)
+        bar.update(100)
+
+    t.ok(out.getvalue().endswith('100%\n'))
+    t.end()
