@@ -1,6 +1,12 @@
 from tapify import test
 
-from nezumi.names import function_name, getter_name, taken_names, variable_name
+from nezumi.names import (
+    function_name,
+    getter_name,
+    predicate_name,
+    taken_names,
+    variable_name,
+)
 
 
 @test('nezumi: names: snake_case from camelCase and quotes')
@@ -69,4 +75,18 @@ def _(t):
 @test('nezumi: names: a key function with other verb')
 def _(t):
     t.not_ok(getter_name('check_age', set()))
+    t.end()
+
+
+@test('nezumi: names: predicate')
+def _(t):
+    result = predicate_name('isReady', set())
+    expected = 'is_ready'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: predicate without prefix')
+def _(t):
+    t.not_ok(predicate_name('ready', set()))
     t.end()

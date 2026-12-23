@@ -121,13 +121,15 @@ is_method = createTypeChecker(
 
 ### extract-function-from-call
 
-A `lambda` passed to `map` or `filter`, or as the `key` of `sorted`, `min`, `max` and `.sort`,
-becomes a named function.
+A `lambda` passed to `map`, `filter`, `reduce` or `re.sub`, or as the `key` of `sorted`, `min`, `max`,
+`groupby` and `.sort`, becomes a named function. The name of a key function starts with `get_`.
 
 | 📛 Before | 🍏 After | LLM |
 |---|---|---|
 | `filter(lambda x: x > 0, items)` | `filter(is_positive, items)` | yes |
 | `sorted(users, key=lambda u: u.age)` | `sorted(users, key=get_age)` | yes |
+| `reduce(lambda a, b: a * b, items)` | `reduce(multiply_pair, items)` | yes |
+| `re.sub(r'a', lambda m: m[0].upper(), text)` | `re.sub(r'a', replace_upper, text)` | yes |
 | `filter(lambda a: not is_space(a), items)` | `filterfalse(is_space, items)` | no |
 | `map(lambda id, pid: (id, pid), ids, pids)` | `map(create_id_pid_tuple, ids, pids)` | no |
 | `dict(map(lambda x: (x.name, x), items))` | `dict(map(create_entry, items))` | no |
@@ -167,6 +169,29 @@ The chain must run once and every time its statement runs, so it stays when it i
 - on a line with several statements, or with a `:=`;
 - in a class body;
 - printed with `=`, as in `f'{chain=}'`.
+
+### extract-variable-from-condition
+
+The condition of an `if` with three or more parts of `and`, `or` gets a name.
+
+#### 📛 Example of incorrect code
+
+```py
+if token.end and now > token.end and not token.forever:
+    remove(token)
+```
+
+#### 🍏 Example of correct code
+
+```py
+is_expired = token.end and now > token.end and not token.forever
+if is_expired:
+    remove(token)
+```
+
+#### When the code stays
+
+It is an `elif`, it is in a class body, or it has a `:=`.
 
 ## Names
 

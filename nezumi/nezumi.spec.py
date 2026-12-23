@@ -148,3 +148,29 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.ok('def is_big(x):' in code)
     t.end()
+
+
+def _reply(name):
+    def generate(prompt, attempt):
+        return name
+
+    return generate
+
+
+@test('nezumi: condition gets a predicate')
+def _(t):
+    source = 'if a and b and c:\n    run()\n'
+    code, _places = nezumi(source, fix=True, generate=_reply('is_ready'))
+    expected = 'is_ready = a and b and c\nif is_ready:\n    run()\n'
+    t.equal(code, expected)
+    t.end()
+
+
+@test('nezumi: condition without a valid name stays')
+def _(t):
+    source = 'if a and b and c:\n    run()\n'
+    code, places = nezumi(source, fix=True, generate=_reply('ready'))
+    result = [code, places]
+    expected = [source, []]
+    t.deep_equal(result, expected)
+    t.end()

@@ -138,6 +138,13 @@ def variable_name(reply, taken):
     return name
 
 
+def predicate_name(reply, taken):
+    name = _snake_case(reply)
+    if not name or name in taken or name.split('_')[0] not in PREDICATES:
+        return None
+    return name
+
+
 def unique_name(name, taken):
     found = name
     number = 2

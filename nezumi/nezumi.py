@@ -1,11 +1,23 @@
 from splin import splin
 
-from nezumi.names import function_name, getter_name, taken_names, unique_name, variable_name
+from nezumi.names import (
+    function_name,
+    getter_name,
+    predicate_name,
+    taken_names,
+    unique_name,
+    variable_name,
+)
 from nezumi.plugins import PLUGIN
 from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT
 
 ATTEMPTS = 10
-_VALIDATORS = {'function': function_name, 'getter': getter_name, 'variable': variable_name}
+_VALIDATORS = {
+    'function': function_name,
+    'getter': getter_name,
+    'variable': variable_name,
+    'predicate': predicate_name,
+}
 
 
 def _find(source):
