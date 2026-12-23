@@ -1,0 +1,150 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nezumi"
+version = "0.1.0"
+description = "AI powered linter for Python: names inline expressions with a local LLM and extracts them"
+readme = "README.md"
+requires-python = ">=3.15"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "coderaiser" }]
+keywords = ["linter", "llm", "codemod", "naming", "refactor", "lambda", "splin"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+    "splin>=0.17,<0.18",
+    "mistralrs==0.9.5",
+    "huggingface_hub>=1.0",
+    "tqdm>=4.66",
+]
+
+[project.urls]
+Homepage = "https://github.com/coderaiser/nezumi"
+Repository = "https://github.com/coderaiser/nezumi"
+Issues = "https://github.com/coderaiser/nezumi/issues"
+Releases = "https://github.com/coderaiser/nezumi/releases"
+
+[project.scripts]
+nezumi = "nezumi.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["nezumi"]
+exclude = ["**/*.spec.py", "**/fixture/**"]
+
+[tool.hatch.build.targets.sdist]
+include = ["nezumi", "README.md", "LICENSE"]
+exclude = ["**/fixture/**"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py315"
+extend-exclude = ["README.md", "**/fixture/**"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "UP", "B", "SIM",
+    "RET", "RUF", "PTH", "ARG", "BLE", "C90", "PERF", "PIE", "PL",
+    "TRY", "ERA", "T20", "A", "C4", "FURB", "SLF", "TC", "Q",
+]
+ignore = ["B006"]
+
+[tool.ruff.lint.per-file-ignores]
+"*.spec.py" = ["ARG", "SLF", "PLR2004", "PLC0415"]
+
+[tool.coverage.run]
+source = ["nezumi"]
+branch = true
+omit = ["**/*spec.py", "**/fixture/*"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
+
+[tool.ty.environment]
+python-version = "3.15"
+
+[tool.ty.src]
+include = ["nezumi"]
+exclude = ["**/fixture/**"]
+
+[dependency-groups]
+dev = [
+    "tapify>=0.6.0",
+    "ruff>=0.17.7",
+    "coverage>=7.18.0",
+    "ty>=1.5.0",
+    "poethepoet>=0.49.0",
+]
+
+[tool.poe.tasks]
+"update" = "uv sync --upgrade"
+"test:no-worker" = "tapify 'nezumi/**/*.spec.py' --no-worker"
+"coverage:run" = "coverage run -m tapify 'nezumi/**/*.spec.py'"
+"coverage:report" = "coverage report"
+"coverage:lcov" = "coverage lcov -o coverage.lcov"
+"types:project" = "ty check"
+"lint:splin" = "splin ."
+"lint:check" = "ruff check ."
+"lint:format" = "ruff format --check ."
+"lint:ai" = "nezumi ."
+"fix:lint:splin" = "splin --fix ."
+"fix:lint:check" = "ruff check --fix ."
+"fix:lint:format" = "ruff format ."
+"fix:lint:ai" = "nezumi --fix ."
+"wisdom" = ["lint", "coverage", "types"]
+"wisdom:build" = "uv lock && uv build"
+"wisdom:done" = "git tag -f v1 && git push origin v1 -f"
+
+[tool.poe.tasks.test]
+help = "Run all specs once"
+cmd = "tapify 'nezumi/**/*.spec.py'"
+
+[tool.poe.tasks.coverage]
+help = "Run specs with coverage, print the report, fail below the limit"
+sequence = ["coverage:run", "coverage:report", "coverage:lcov"]
+
+[tool.poe.tasks.types]
+help = "Check types"
+sequence = ["types:project"]
+
+[tool.poe.tasks.lint]
+help = "Check code style and errors, do not change files"
+sequence = ["lint:splin", "lint:check", "lint:format"]
+
+[tool.poe.tasks."fix:lint"]
+help = "Fix code style and errors, format the code"
+sequence = ["fix:lint:splin", "fix:lint:check", "fix:lint:format"]
+ignore_fail = "return_non_zero"
+
+[tool.poe.tasks.patch]
+help = "Release a patch version"
+cmd = "wisdom patch"
+
+[tool.poe.tasks.minor]
+help = "Release a minor version"
+cmd = "wisdom minor"
+
+[tool.poe.tasks.major]
+help = "Release a major version"
+cmd = "wisdom major"

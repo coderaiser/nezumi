@@ -1,0 +1,66 @@
+name: CI
+permissions:
+  contents: write
+
+on:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.15"]
+    env:
+      FIX: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.15' && github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Sync dependencies
+        run: uv sync --upgrade
+
+      - name: Lint AI
+        if: matrix.os == 'ubuntu-latest'
+        uses: coderaiser/nezumi@v1
+        with:
+          paths: .
+
+      - name: Lint
+        run: uv run poe fix:lint
+
+      - name: Typos
+        uses: coderaiser/typos.ai@v2
+
+      - name: Commit fixes
+        if: env.FIX == 'true'
+        continue-on-error: true
+        uses: EndBug/add-and-commit@v10
+        with:
+          fetch: --force
+          message: "chore: nezumi: actions: lint ☘️"
+          pull: --rebase --autostash
+
+      - name: Test
+        run: uv run poe test
+
+      - name: Coverage
+        run: uv run poe coverage
+
+      - name: Coveralls
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.15'
+        continue-on-error: true
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage.lcov
+
+      - name: Type check
+        run: uv run poe types

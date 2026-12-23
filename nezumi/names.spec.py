@@ -1,0 +1,58 @@
+from tapify import test
+
+from nezumi.names import function_name, taken_names, variable_name
+
+
+@test('nezumi: names: snake_case from camelCase and quotes')
+def _(t):
+    result = function_name('`getUserAge`\n', set())
+    expected = 'get_user_age'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: the verb goes first')
+def _(t):
+    result = function_name('path_check', set())
+    expected = 'check_path'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: a function name without a verb')
+def _(t):
+    t.not_ok(function_name('user_age', set()))
+    t.end()
+
+
+@test('nezumi: names: taken')
+def _(t):
+    t.not_ok(function_name('get_age', {'get_age'}))
+    t.end()
+
+
+@test('nezumi: names: not an identifier')
+def _(t):
+    t.not_ok(function_name('get the age', set()))
+    t.end()
+
+
+@test('nezumi: names: variable')
+def _(t):
+    result = variable_name('baseName', set())
+    expected = 'base_name'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: variable is not a predicate')
+def _(t):
+    t.not_ok(variable_name('is_base', set()))
+    t.end()
+
+
+@test('nezumi: names: keyword, soft keyword and builtin are taken')
+def _(t):
+    names = taken_names('a = b.c\n')
+    t.ok({'a', 'b', 'c', 'class', 'match', 'list'} <= names)
+    t.end()

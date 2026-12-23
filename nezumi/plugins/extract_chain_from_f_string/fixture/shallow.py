@@ -1,0 +1,7 @@
+a = f'{name.strip()}'
+b = f'{name}'
+c = f'{a.b().c()} {d}'
+d = f'text'
+e = f'{a.b().c()=}'
+f = f'{a.b().c():{width}}'
+g = f'{strip(a).c()}'

@@ -1,0 +1,63 @@
+from splin import splin
+
+from nezumi.names import function_name, taken_names, unique_name, variable_name
+from nezumi.plugins import PLUGIN
+from nezumi.plugins.extract_function_from_call._imports import FILTERFALSE, IMPORT
+
+ATTEMPTS = 10
+_VALIDATORS = {'function': function_name, 'variable': variable_name}
+
+
+def _find(source):
+    _, places = splin(source, fix=False, plugins=[PLUGIN])
+    return [place.message for place in places]
+
+
+def _mechanical(record, source, taken):
+    name = record['mechanical']
+    if name != FILTERFALSE:
+        return name and unique_name(name, taken)
+    is_free = name not in taken or IMPORT in source.splitlines()
+    return name if is_free else None
+
+
+def _ask(record, taken, generate):
+    prompt = record['prompt'](', '.join(sorted(taken & record['seen'])))
+    for attempt in range(ATTEMPTS):
+        name = _VALIDATORS[record['style']](generate(prompt, attempt), taken)
+        if name:
+            return name
+    return None
+
+
+def _name(source, records, generate):
+    """Every rule takes its names from one list."""
+    names = {}
+    taken = taken_names(source)
+    own = taken - taken_names('')
+    for record in records:
+        key = record['key']
+        if key in names:
+            continue
+        record['seen'] = own
+        name = _mechanical(record, source, taken) or _ask(record, taken, generate)
+        if name:
+            names[key] = name
+            taken.add(name)
+            own.add(name)
+    return names
+
+
+def _run(source, names, *, fix):
+    rules = {PLUGIN.name: ['on', {'names': names, 'is_fix': fix}]}
+    return splin(source, fix=fix, plugins=[PLUGIN], rules=rules)
+
+
+def nezumi(source, *, fix, generate):
+    """'generate(prompt, attempt)' is the reply of the model."""
+    names = _name(source, _find(source), generate)
+    _, places = _run(source, names, fix=False)
+    if not fix or not places:
+        return source, places
+    code, _ = _run(source, names, fix=True)
+    return code, places

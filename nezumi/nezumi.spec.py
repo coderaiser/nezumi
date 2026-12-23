@@ -1,0 +1,138 @@
+from tapify import stub, test
+
+from nezumi import nezumi
+
+SOURCE = 'kept = filter(lambda x: x > 0, items)\n'
+FIXED = 'def is_positive(x):\n    return x > 0\n\n\nkept = filter(is_positive, items)\n'
+
+
+@test('nezumi: fix')
+def _(t):
+    code, _places = nezumi(SOURCE, fix=True, generate=stub().returns('is_positive'))
+    t.equal(code, FIXED)
+    t.end()
+
+
+@test('nezumi: report: source stays')
+def _(t):
+    code, _places = nezumi(SOURCE, fix=False, generate=stub().returns('is_positive'))
+    t.equal(code, SOURCE)
+    t.end()
+
+
+@test('nezumi: report: message')
+def _(t):
+    _code, places = nezumi(SOURCE, fix=False, generate=stub().returns('is_positive'))
+    message = "Inline lambda passed to 'filter': extract and name it 'is_positive'"
+    result = places[0].message
+    t.equal(result, message)
+    t.end()
+
+
+@test('nezumi: nothing to find: no model call')
+def _(t):
+    generate = stub()
+    nezumi('a = 1\n', fix=True, generate=generate)
+    t.not_called(generate)
+    t.end()
+
+
+@test('nezumi: retry with the next attempt')
+def _(t):
+    def generate(prompt, attempt):
+        return 'positive' if attempt < 2 else 'is_positive'
+
+    code, _places = nezumi(SOURCE, fix=True, generate=generate)
+    t.equal(code, FIXED)
+    t.end()
+
+
+@test('nezumi: no valid name: the code stays')
+def _(t):
+    generate = stub().returns('positive')
+    code, places = nezumi(SOURCE, fix=True, generate=generate)
+    expected = [SOURCE, [], 10]
+    t.deep_equal([code, places, generate.call_count], expected)
+    t.end()
+
+
+@test('nezumi: two rules share the list of names')
+def _(t):
+    source = (
+        'a = filter(lambda x: x > 0, items)\n'
+        "b = createTypeChecker([('+: node', lambda y: y > 1)])\n"
+    )
+
+    def generate(prompt, attempt):
+        return ['is_big', 'is_small'][attempt]
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def is_big(x)' in code and 'def is_small(y)' in code)
+    t.end()
+
+
+@test('nezumi: the prompt has the taken names')
+def _(t):
+    prompts = []
+
+    def generate(prompt, attempt):
+        prompts.append(prompt)
+        return 'is_positive'
+
+    nezumi(SOURCE, fix=True, generate=generate)
+    t.ok('items, kept, x' in prompts[0])
+    t.end()
+
+
+@test('nezumi: mechanical name is taken: a suffix')
+def _(t):
+    source = 'create_entry = 1\ncreate_entry_2 = 2\nd = dict(map(lambda x: (x.a, x), items))\n'
+    code, _places = nezumi(source, fix=True, generate=stub())
+    t.ok('def create_entry_3(x):' in code)
+    t.end()
+
+
+@test('nezumi: filterfalse is used for something else: ask the model')
+def _(t):
+    source = 'filterfalse = 1\na = filter(lambda x: not f(x), items)\n'
+    code, _places = nezumi(source, fix=True, generate=stub().returns('is_left'))
+    t.ok('filter(is_left, items)' in code)
+    t.end()
+
+
+@test('nezumi: chain')
+def _(t):
+    source = "url = f'{base.strip().lower()}/api'\n"
+    code, _places = nezumi(source, fix=True, generate=stub().returns('normalizedBase'))
+    expected = "normalized_base = base.strip().lower()\nurl = f'{normalized_base}/api'\n"
+    t.equal(code, expected)
+    t.end()
+
+
+@test('nezumi: chain with a line break gets parentheses')
+def _(t):
+    source = "url = f'''{base.strip()\n.lower()}'''\n"
+    code, _places = nezumi(source, fix=True, generate=stub().returns('base_name'))
+    t.ok(code.startswith('base_name = (base.strip()\n.lower())\n'))
+    t.end()
+
+
+@test('nezumi: the same lambda in an inner block: one def')
+def _(t):
+    source = 'a = sorted(u, key=lambda x: x.age)\nif a:\n    b = sorted(u, key=lambda x: x.age)\n'
+    code, _places = nezumi(source, fix=True, generate=stub().returns('get_age'))
+    result = code.count('def get_age')
+    t.equal(result, 1)
+    t.end()
+
+
+@test('nezumi: nested lambdas')
+def _(t):
+    source = 'a = map(lambda row: sorted(row, key=lambda c: c.id), rows)\n'
+
+    def generate(prompt, attempt):
+        return 'get_id' if 'Lambda: lambda c' in prompt else 'sort_row'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('map(sort_row, rows)' in code and 'key=get_id' in code)
+    t.end()

@@ -1,0 +1,95 @@
+from splin.test import create_test
+
+from nezumi.plugins import PLUGIN
+
+test = create_test(__file__, PLUGIN)
+
+NAME = 'nezumi/extract-function-from-call'
+NAMES = {
+    'names': {
+        'lambda x: x > 0': 'is_positive',
+        'lambda u: u.age': 'get_age',
+        'lambda id, pid: (id, pid)': 'create_id_pid_tuple',
+        'lambda x: (x.name, x)': 'create_entry',
+    }
+}
+
+
+@test(f'{NAME}: transform: filter')
+def _(t):
+    t.transform_with_options('filter', NAMES)
+    t.end()
+
+
+@test(f'{NAME}: transform: key of sort and min, one def')
+def _(t):
+    t.transform_with_options('sort', NAMES)
+    t.end()
+
+
+@test(f'{NAME}: transform: negation to filterfalse, import after imports')
+def _(t):
+    t.transform_with_options('negation', {'names': {'lambda a: not is_space(a)': 'filterfalse'}})
+    t.end()
+
+
+@test(f'{NAME}: transform: negation without imports, one import')
+def _(t):
+    names = {
+        'lambda a: not is_space(a)': 'filterfalse',
+        'lambda b: not is_dot(b)': 'filterfalse',
+    }
+    t.transform_with_options('negation-no-import', {'names': names})
+    t.end()
+
+
+@test(f'{NAME}: transform: negation, filterfalse is imported')
+def _(t):
+    t.transform_with_options(
+        'negation-imported', {'names': {'lambda a: not is_space(a)': 'filterfalse'}}
+    )
+    t.end()
+
+
+@test(f'{NAME}: transform: tuple')
+def _(t):
+    t.transform_with_options('tuple', NAMES)
+    t.end()
+
+
+@test(f'{NAME}: transform: entry')
+def _(t):
+    t.transform_with_options('entry', NAMES)
+    t.end()
+
+
+@test(f'{NAME}: transform: multiline body gets parentheses')
+def _(t):
+    names = {'lambda x: x.is_file()\n    and x.exists()': 'is_present'}
+    t.transform_with_options('multiline', {'names': names})
+    t.end()
+
+
+@test(f'{NAME}: no transform: no name')
+def _(t):
+    t.no_transform('filter')
+    t.end()
+
+
+@test(f'{NAME}: transform: import goes above the code')
+def _(t):
+    names = {'lambda a: not f(a)': 'filterfalse'}
+    t.transform_with_options('negation-compound', {'names': names})
+    t.end()
+
+
+@test(f'{NAME}: no report: a def cannot replace the lambda')
+def _(t):
+    t.no_report('not-movable')
+    t.end()
+
+
+@test(f'{NAME}: no report: not a target')
+def _(t):
+    t.no_report('not-target')
+    t.end()
