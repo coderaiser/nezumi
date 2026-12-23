@@ -7,6 +7,7 @@ from splin.babel._table import Table
 from nezumi.plugins._code import ancestors, code_of, context_of, raw, statement_of
 from nezumi.plugins._imports import add_constant, head_of
 from nezumi.plugins._lambda import name_of, path_of
+from nezumi.plugins.extract_constant_from_regex._literal import literal_name
 from nezumi.plugins.extract_constant_from_regex.prompt import build_prompt, build_question
 
 _LITERAL_START = re.compile(r'[rb]*[\'"]+\^?([a-z]{2,})(?=\[|\\)')
@@ -44,6 +45,7 @@ def report(path, options):
         'key': source,
         'style': 'pattern',
         'mechanical': None,
+        'simple': literal_name(source),
         'prefix': _prefix(raw(path)),
         'question': build_question(source),
         'prompt': lambda avoid, description: build_prompt(context, description, avoid),

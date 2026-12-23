@@ -445,3 +445,15 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=_reply('LETTERS'))
     t.ok(code.index('lazy from io') < code.index('LETTERS_PATTERN = '))
     t.end()
+
+
+@test('nezumi: regex: words need no model')
+def _(t):
+    source = "import re\n\na = re.search('not ok 2', out)\n"
+
+    def generate(prompt, attempt):
+        raise AssertionError(prompt)
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok("NOT_OK_PATTERN = re.compile('not ok 2')" in code)
+    t.end()

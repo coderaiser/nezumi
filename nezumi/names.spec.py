@@ -180,3 +180,22 @@ def _(t):
     expected = ['round_values', 'negate_number']
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('nezumi: names: pattern: words about the regex say nothing')
+def _(t):
+    result = [
+        pattern_name('PATTERN_MATCHING_PATTERN', set()),
+        pattern_name('REGEX_PATTERN', set()),
+    ]
+    expected = [None, None]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: pattern: the noise word is dropped')
+def _(t):
+    result = pattern_name('ANSI_RE_PATTERN', set())
+    expected = 'ANSI_PATTERN'
+    t.equal(result, expected)
+    t.end()
