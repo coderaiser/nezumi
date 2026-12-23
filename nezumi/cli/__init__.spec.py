@@ -1,3 +1,4 @@
+import contextlib
 import io
 import os
 import tempfile
@@ -10,8 +11,32 @@ from nezumi.cli import main
 SOURCE = 'kept = filter(lambda x: x > 0, items)\n'
 
 
-def _run(args, files=None):
-    out, err = io.StringIO(), io.StringIO()
+class _Terminal(io.StringIO):
+    def isatty(self):
+        return True
+
+
+@contextlib.contextmanager
+def _environment(**variables):
+    previous = dict(os.environ)
+    for name in ('CI', 'NO_COLOR', 'SPLIN_PROGRESS_BAR', 'SPLIN_PROGRESS_BAR_COLOR'):
+        os.environ.pop(name, None)
+    os.environ.update(variables)
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(previous)
+
+
+def _bar_of(args=(), *, stream=io.StringIO, **variables):
+    with _environment(**variables):
+        _code, output, _files = _run([*args], {'a.py': SOURCE}, stream=stream)
+    return output
+
+
+def _run(args, files=None, *, stream=io.StringIO):
+    out, err = io.StringIO(), stream()
     previous = Path.cwd()
     with tempfile.TemporaryDirectory() as directory:
         os.chdir(directory)
@@ -108,4 +133,46 @@ def _(t):
 def _(t):
     _code, output, _files = _run(['-v'])
     t.ok(output.startswith('v'))
+    t.end()
+
+
+@test('nezumi: cli: progress bar outside of CI')
+def _(t):
+    output = _bar_of()
+    t.ok('█' in output)
+    t.end()
+
+
+@test('nezumi: cli: no progress bar on CI')
+def _(t):
+    output = _bar_of(CI='1')
+    t.not_ok('█' in output)
+    t.end()
+
+
+@test('nezumi: cli: CI: the places are printed')
+def _(t):
+    output = _bar_of(CI='1')
+    t.ok('is_positive' in output)
+    t.end()
+
+
+@test('nezumi: cli: CI: a named formatter wins')
+def _(t):
+    output = _bar_of(['-f', 'progress_bar'], CI='1')
+    t.ok('█' in output)
+    t.end()
+
+
+@test('nezumi: cli: progress bar has the color of ningen')
+def _(t):
+    output = _bar_of(stream=_Terminal)
+    t.ok('38;2;124;58;237m' in output)
+    t.end()
+
+
+@test('nezumi: cli: the color of the progress bar can be changed')
+def _(t):
+    output = _bar_of(stream=_Terminal, SPLIN_PROGRESS_BAR_COLOR='#000000')
+    t.ok('38;2;0;0;0m' in output)
     t.end()

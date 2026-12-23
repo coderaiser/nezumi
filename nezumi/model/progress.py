@@ -1,11 +1,14 @@
 import io
+import os
 import sys
 
 from tqdm import tqdm
 
 
-def create_progress_class(out=None):
+def create_progress_class(out=None, *, is_ci=None):
     out = out or sys.stderr
+    if is_ci is None:
+        is_ci = bool(os.environ.get('CI'))
 
     class Progress(tqdm):
         def __init__(self, *args, **kwargs):
@@ -15,7 +18,7 @@ def create_progress_class(out=None):
 
         def update(self, n=1):
             super().update(n)
-            if not self.total:
+            if is_ci or not self.total:
                 return
             percent = int(self.n * 100 // self.total)
             if percent != self.percent:

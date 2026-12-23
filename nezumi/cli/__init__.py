@@ -17,12 +17,14 @@ INVALID_OPTION = 2
 NO_FILES = 3
 NO_FORMATTER = 5
 
+PURPLE = '#7C3AED'
+
 HELP = """Usage: nezumi [options] [path]
 
 Options:
   -h, --help          print the help
   -v, --version       print the version
-  -f, --format NAME   a splin formatter (default: progress_bar)
+  -f, --format NAME   a splin formatter (default: progress_bar, stream on CI)
       --fix           apply the fixes
 """
 
@@ -40,7 +42,7 @@ def _parse(argv):
     parser = _Parser(prog='nezumi', add_help=False)
     parser.add_argument('-h', '--help', action='store_true')
     parser.add_argument('-v', '--version', action='store_true')
-    parser.add_argument('-f', '--format', default='progress_bar')
+    parser.add_argument('-f', '--format')
     parser.add_argument('--fix', action='store_true')
     parser.add_argument('paths', nargs='*')
     return parser.parse_intermixed_args(argv)
@@ -88,6 +90,14 @@ def _lint(files, *, fix, formatter, out, err, generate):  # noqa: PLR0913
     return errors_count
 
 
+def _formatter_of(name, *, stream, colors):
+    default = 'stream' if os.environ.get('CI') else 'progress_bar'
+    formatter = create_formatter(name or default, stream=stream, colors=colors)
+    if hasattr(formatter, 'color'):
+        formatter.color = os.environ.get('SPLIN_PROGRESS_BAR_COLOR', PURPLE)
+    return formatter
+
+
 def main(argv, *, out=None, err=None, generate=None):
     out = out or sys.stdout
     err = err or sys.stderr
@@ -104,7 +114,7 @@ def main(argv, *, out=None, err=None, generate=None):
         return OK
     colors = getattr(out, 'isatty', lambda: False)() and 'NO_COLOR' not in os.environ
     try:
-        formatter = create_formatter(args.format, stream=err, colors=colors)
+        formatter = _formatter_of(args.format, stream=err, colors=colors)
         files = _collect(args.paths or ['.'])
     except UnknownFormatterError as error:
         err.write(f'nezumi: Unknown formatter: {error}\n')
