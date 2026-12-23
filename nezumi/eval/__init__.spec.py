@@ -1,6 +1,7 @@
 from tapify import test
 
 from nezumi.eval import evaluate, main, named, report
+from nezumi.eval.authors import AUTHORS
 from nezumi.eval.cases import CASES
 from nezumi.eval.holdout import FRESH, HOLDOUT
 from nezumi.eval.real import REAL
@@ -100,4 +101,11 @@ def _(t):
     silent = [source for source, _names in REAL if named(source, _reply('!')) is False]
     expected = []
     t.deep_equal(silent, expected)
+    t.end()
+
+
+@test('nezumi: eval: every author case asks the model for its name')
+def _(t):
+    silent = [source for source, _names in AUTHORS if named(source, _reply('!')) is False]
+    t.deep_equal(silent, [])
     t.end()

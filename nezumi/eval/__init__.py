@@ -1,4 +1,5 @@
 from nezumi import nezumi
+from nezumi.eval.authors import AUTHORS
 from nezumi.eval.cases import CASES
 from nezumi.eval.holdout import FRESH, HOLDOUT
 from nezumi.eval.real import REAL
@@ -37,7 +38,13 @@ def _line(name, case):
     return f'{name or _NO_NAME}, not one of {", ".join(names)}: {place}'
 
 
-_SETS = (('main', CASES), ('holdout', HOLDOUT), ('fresh', FRESH), ('real', REAL))
+_SETS = (
+    ('main', CASES),
+    ('holdout', HOLDOUT),
+    ('fresh', FRESH),
+    ('real', REAL),
+    ('authors', AUTHORS),
+)
 
 
 def main(*, sets=_SETS, generate=None, write=print):
