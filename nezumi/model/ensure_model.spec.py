@@ -45,6 +45,7 @@ def _logged(message):
 
     handler = Records()
     logger = logging.getLogger('huggingface_hub.utils._http')
+    propagate, logger.propagate = logger.propagate, False
     logger.addHandler(handler)
 
     def download(repo_id, filename, tqdm_class):
@@ -55,6 +56,7 @@ def _logged(message):
         ensure_model(find=stub().returns(None), download=download)
     finally:
         logger.removeHandler(handler)
+        logger.propagate = propagate
     return len(records)
 
 
