@@ -7,6 +7,7 @@ import libcst as cst
 from nezumi.plugins._code import descendants
 
 _PATTERN_WORDS = 2
+_FILLERS = frozenset(('value', 'result', 'new', 'func', 'function', 'custom', 'other', 'alt'))
 PREDICATES = ('is', 'has', 'can', 'should', 'will')
 VERBS = frozenset(
     (
@@ -112,6 +113,15 @@ def _snake_case(reply):
     return name if _IDENTIFIER.fullmatch(name) else None
 
 
+def is_padded(name, taken):
+    stem, _, last = name.rpartition('_')
+    return last.lower() in _FILLERS and stem in taken
+
+
+def _is_free(name, taken):
+    return name not in taken and not is_padded(name, taken)
+
+
 def function_name(reply, taken):
     name = _snake_case(reply)
     if not name:
@@ -121,7 +131,7 @@ def function_name(reply, taken):
     if index is None:
         return None
     name = '_'.join([words[index], *words[:index], *words[index + 1 :]])
-    return None if name in taken else name
+    return name if _is_free(name, taken) else None
 
 
 def getter_name(reply, taken):
@@ -131,12 +141,12 @@ def getter_name(reply, taken):
         return None
     if name.split('_')[0] not in VERBS:
         name = f'get_{name}'
-    return name if name.startswith('get_') and name not in taken else None
+    return name if name.startswith('get_') and _is_free(name, taken) else None
 
 
 def variable_name(reply, taken):
     name = _snake_case(reply)
-    if not name or name in taken or name.split('_')[0] in PREDICATES:
+    if not name or not _is_free(name, taken) or name.split('_')[0] in PREDICATES:
         return None
     return name
 
@@ -144,7 +154,7 @@ def variable_name(reply, taken):
 def constant_name(reply, taken):
     name = _snake_case(reply)
     name = name and _VALUE_SUFFIX.sub('', name).upper()
-    return None if not name or name in taken else name
+    return name if name and _is_free(name, taken) else None
 
 
 def pattern_name(reply, taken):

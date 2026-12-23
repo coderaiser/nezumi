@@ -6,6 +6,7 @@ from nezumi.names import (
     constant_name,
     function_name,
     getter_name,
+    is_padded,
     pattern_name,
     taken_names,
     unique_name,
@@ -42,7 +43,7 @@ def _with_rejected(prompt, rejected):
     if not rejected:
         return prompt
     names = ', '.join(rejected)
-    return f'{prompt}\nRejected: {names}. Add a word that tells this one apart.'
+    return f'{prompt}\nRejected: {names}. Add a word from the parameters or the code.'
 
 
 def _prompt_of(record, taken, generate):
@@ -61,7 +62,7 @@ def _ask(record, taken, generate):
         name = _VALIDATORS[record['style']](reply, taken)
         if name:
             return name
-        if reply in taken and reply not in rejected:
+        if (reply in taken or is_padded(reply, taken)) and reply not in rejected:
             rejected.append(reply)
     return None
 

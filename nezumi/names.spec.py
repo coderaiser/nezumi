@@ -143,3 +143,24 @@ def _(t):
 def _(t):
     t.not_ok(pattern_name('UPPER_CASE_LETTER_FOLLOWER_PATTERN', set()))
     t.end()
+
+
+@test('nezumi: names: a filler word does not tell a taken name apart')
+def _(t):
+    result = [
+        getter_name('get_options_value', {'get_options'}),
+        function_name('check_result', {'check'}),
+        variable_name('user_new', {'user'}),
+        constant_name('LIMIT_VALUE', {'LIMIT'}),
+    ]
+    expected = [None, None, None, None]
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: a filler word stays when the short name is free')
+def _(t):
+    result = getter_name('get_default_value', set())
+    expected = 'get_default_value'
+    t.equal(result, expected)
+    t.end()

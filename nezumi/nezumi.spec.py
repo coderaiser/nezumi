@@ -222,3 +222,32 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.ok('ARROW_PATTERN = re.compile' in code)
     t.end()
+
+
+@test('nezumi: a taken name with a filler word is told to the model')
+def _(t):
+    source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
+
+    def generate(prompt, attempt):
+        if 'Rejected: is_positive_value' in prompt:
+            return 'is_big'
+        is_taken = 'is_positive' in prompt.split('different one:')[-1]
+        return 'is_positive_value' if is_taken else 'is_positive'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def is_big(x):' in code)
+    t.end()
+
+
+@test('nezumi: a taken name: the model is asked for a word from the code')
+def _(t):
+    source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
+    prompts = []
+
+    def generate(prompt, attempt):
+        prompts.append(prompt)
+        return 'is_positive'
+
+    nezumi(source, fix=True, generate=generate)
+    t.ok('Add a word from the parameters or the code.' in prompts[-1])
+    t.end()
