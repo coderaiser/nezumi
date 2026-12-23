@@ -2,7 +2,8 @@ _GUIDANCE = {
     'function': (
         'It returns True or False to decide whether a node matches.\n'
         'Name it like a predicate in snake_case, starting with is_, has_ or can_.\n'
-        'Examples: is_known_method, has_name, is_import.'
+        "Examples: 'lambda func: func.value in METHODS' is is_known_method, "
+        "'lambda node: node.name' is has_name."
     ),
     'getter': (
         'It returns a value as it is, it does not decide anything.\n'

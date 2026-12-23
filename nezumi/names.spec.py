@@ -1,6 +1,6 @@
 from tapify import test
 
-from nezumi.names import function_name, taken_names, variable_name
+from nezumi.names import function_name, getter_name, taken_names, variable_name
 
 
 @test('nezumi: names: snake_case from camelCase and quotes')
@@ -55,4 +55,18 @@ def _(t):
 def _(t):
     names = taken_names('a = b.c\n')
     t.ok({'a', 'b', 'c', 'class', 'match', 'list'} <= names)
+    t.end()
+
+
+@test('nezumi: names: a key function starts with get')
+def _(t):
+    result = getter_name('get_age', set())
+    expected = 'get_age'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: a key function with other verb')
+def _(t):
+    t.not_ok(getter_name('check_age', set()))
     t.end()
