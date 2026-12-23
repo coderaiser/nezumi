@@ -325,7 +325,9 @@ def check(text):
 
 #### When the code stays
 
-The call has flags, or `import re` is not at the top of the file.
+The call has flags, or `import re` is not at the top of the file. An expression with a lookaround,
+such as `(?=x)`, stays too: the model has no good name for it. A name has one or two words before
+`_PATTERN`.
 
 ## Names
 

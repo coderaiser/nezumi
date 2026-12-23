@@ -129,3 +129,17 @@ def _(t):
     expected = 'replace_upper'
     t.equal(result, expected)
     t.end()
+
+
+@test('nezumi: names: pattern of two words')
+def _(t):
+    result = pattern_name('SPACE_REPEAT_PATTERN', set())
+    expected = 'SPACE_REPEAT_PATTERN'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: pattern that is a sentence')
+def _(t):
+    t.not_ok(pattern_name('UPPER_CASE_LETTER_FOLLOWER_PATTERN', set()))
+    t.end()

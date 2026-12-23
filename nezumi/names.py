@@ -6,6 +6,7 @@ import libcst as cst
 
 from nezumi.plugins._code import descendants
 
+_PATTERN_WORDS = 2
 PREDICATES = ('is', 'has', 'can', 'should', 'will')
 VERBS = frozenset(
     (
@@ -150,7 +151,10 @@ def pattern_name(reply, taken):
     name = constant_name(reply, set())
     if not name:
         return None
-    name = f'{name.removesuffix("_PATTERN")}_PATTERN'
+    words = name.removesuffix('_PATTERN').split('_')
+    if len(words) > _PATTERN_WORDS:
+        return None
+    name = '_'.join((*words, 'PATTERN'))
     return None if name in taken else name
 
 

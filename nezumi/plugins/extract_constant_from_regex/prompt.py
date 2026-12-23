@@ -6,7 +6,7 @@ def build_prompt(description, avoid):
     return '\n'.join(
         (
             f'A regular expression matches this: {description}',
-            'Name a constant for it in UPPER_CASE, ending with _PATTERN, 2 to 4 words.',
+            'Name a constant for it in UPPER_CASE, ending with _PATTERN, 2 words.',
             f'These names are taken, pick a different one: {avoid}.',
             'Reply with the identifier only.',
         )

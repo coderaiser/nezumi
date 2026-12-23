@@ -7,6 +7,7 @@ from nezumi.plugins._imports import add_constant, head_of
 from nezumi.plugins._lambda import name_of, path_of
 from nezumi.plugins.extract_constant_from_regex.prompt import build_prompt, build_question
 
+_LOOKAROUNDS = ('(?=', '(?!', '(?<=', '(?<!')
 _ARGUMENTS_WITHOUT_FLAGS = {
     'match': 2,
     'search': 2,
@@ -73,4 +74,7 @@ def _pattern(call):
     if any(arg.star or (arg.keyword and arg.keyword.value == 'flags') for arg in args):
         return None
     first = args[0]
-    return None if first.keyword or not isinstance(first.value, cst.SimpleString) else first.value
+    if first.keyword or not isinstance(first.value, cst.SimpleString):
+        return None
+    is_around = any(item in first.value.value for item in _LOOKAROUNDS)
+    return None if is_around else first.value
