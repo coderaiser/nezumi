@@ -94,6 +94,7 @@ VERBS = frozenset(
 )
 _IDENTIFIER = re.compile(r'[a-z_][a-z0-9_]*')
 _CAMEL = re.compile(r'(?<=[a-z0-9])(?=[A-Z])')
+_VALUE_SUFFIX = re.compile(r'(_[0-9]+)+$')
 
 
 def taken_names(source):
@@ -143,6 +144,12 @@ def predicate_name(reply, taken):
     if not name or name in taken or name.split('_')[0] not in PREDICATES:
         return None
     return name
+
+
+def constant_name(reply, taken):
+    name = _snake_case(reply)
+    name = name and _VALUE_SUFFIX.sub('', name).upper()
+    return None if not name or name in taken else name
 
 
 def unique_name(name, taken):

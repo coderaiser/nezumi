@@ -166,6 +166,34 @@ def _(t):
     t.end()
 
 
+@test('nezumi: constant goes after a negative one')
+def _(t):
+    source = 'LOW = -5\n\nis_high = level > 100\n'
+    code, _places = nezumi(source, fix=True, generate=_reply('max_level'))
+    expected = 'LOW = -5\nMAX_LEVEL = 100\n\nis_high = level > MAX_LEVEL\n'
+    t.equal(code, expected)
+    t.end()
+
+
+@test('nezumi: constant goes after a docstring, before an assignment')
+def _(t):
+    source = '"""Doc."""\nlimit = get()\nis_high = level > 100\n'
+    code, _places = nezumi(source, fix=True, generate=_reply('max_level'))
+    expected = '"""Doc."""\n\nMAX_LEVEL = 100\n\nlimit = get()\nis_high = level > MAX_LEVEL\n'
+    t.equal(code, expected)
+    t.end()
+
+
+@test('nezumi: constant without a valid name stays')
+def _(t):
+    source = 'is_high = level > 100\n'
+    code, places = nezumi(source, fix=True, generate=_reply('not a name'))
+    result = [code, places]
+    expected = [source, []]
+    t.deep_equal(result, expected)
+    t.end()
+
+
 @test('nezumi: condition without a valid name stays')
 def _(t):
     source = 'if a and b and c:\n    run()\n'

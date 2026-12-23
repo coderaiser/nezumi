@@ -1,6 +1,7 @@
 from splin import splin
 
 from nezumi.names import (
+    constant_name,
     function_name,
     getter_name,
     predicate_name,
@@ -17,6 +18,7 @@ _VALIDATORS = {
     'getter': getter_name,
     'variable': variable_name,
     'predicate': predicate_name,
+    'constant': constant_name,
 }
 
 

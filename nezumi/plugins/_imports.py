@@ -20,6 +20,22 @@ def _is_head(statement):
     return isinstance(small, cst.Expr) and isinstance(small.value, cst.SimpleString)
 
 
+def _is_literal(node):
+    if isinstance(node, cst.UnaryOperation):
+        node = node.expression
+    return isinstance(node, cst.Integer | cst.Float | cst.SimpleString)
+
+
+def _is_constant(statement):
+    if not isinstance(statement, cst.SimpleStatementLine) or len(statement.body) != 1:
+        return False
+    small = statement.body[0]
+    if not isinstance(small, cst.Assign):
+        return False
+    target = small.targets[0].target
+    return isinstance(target, cst.Name) and target.value.isupper() and _is_literal(small.value)
+
+
 def _blank(count):
     return [cst.EmptyLine(indent=False) for _ in range(count)]
 
@@ -75,3 +91,21 @@ def add_at_top(path, definition):
     body[index].leading_lines = [*_blank(2), *_comments(statements[index])]
     module.node.body = [*body[:index], Draft(added, Table(None)), *body[index:]]
     return True
+
+
+def add_constant(path, line):
+    """Under the imports and the constants added before."""
+    module, body, statements, _originals = _module_of(path)
+    if any(code_of(item).strip() == line for item in statements):
+        return
+    index = _head_length(statements)
+    while index < len(statements) and _is_constant(statements[index]):
+        index += 1
+    is_grouped = index and _is_constant(statements[index - 1])
+    added = cst.ensure_type(cst.parse_statement(line), cst.SimpleStatementLine)
+    if index and not is_grouped:
+        added = added.with_changes(leading_lines=_blank(1))
+    following = statements[index]
+    if not following.leading_lines:
+        body[index] = Draft(following.with_changes(leading_lines=_blank(1)), Table(None))
+    module.node.body = [*body[:index], Draft(added, Table(None)), *body[index:]]

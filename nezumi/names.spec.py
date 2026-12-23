@@ -1,6 +1,7 @@
 from tapify import test
 
 from nezumi.names import (
+    constant_name,
     function_name,
     getter_name,
     predicate_name,
@@ -89,4 +90,32 @@ def _(t):
 @test('nezumi: names: predicate without prefix')
 def _(t):
     t.not_ok(predicate_name('ready', set()))
+    t.end()
+
+
+@test('nezumi: names: constant')
+def _(t):
+    result = constant_name('adultAge', set())
+    expected = 'ADULT_AGE'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: constant is taken')
+def _(t):
+    t.not_ok(constant_name('ADULT_AGE', {'ADULT_AGE'}))
+    t.end()
+
+
+@test('nezumi: names: constant is not an identifier')
+def _(t):
+    t.not_ok(constant_name('adult age', set()))
+    t.end()
+
+
+@test('nezumi: names: constant without its value')
+def _(t):
+    result = constant_name('MAX_RETRIES_5', set())
+    expected = 'MAX_RETRIES'
+    t.equal(result, expected)
     t.end()

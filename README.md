@@ -193,10 +193,35 @@ if is_expired:
 
 It is an `elif`, it is in a class body, or it has a `:=`.
 
+### extract-constant-from-number
+
+A number in a comparison becomes a constant of the module.
+
+#### 📛 Example of incorrect code
+
+```py
+def is_adult(age):
+    return age >= 18
+```
+
+#### 🍏 Example of correct code
+
+```py
+ADULT_AGE = 18
+
+
+def is_adult(age):
+    return age >= ADULT_AGE
+```
+
+#### When the code stays
+
+The number is `0`, `1`, `2` or `-1`, or both sides are numbers.
+
 ## Names
 
 - Names are in `snake_case`. A function name starts with a verb, a predicate with `is_`, `has_` or `can_`,
-  a `key=` function with `get_`.
+  a `key=` function with `get_`, a constant is in `UPPER_CASE`.
 - A function goes under the imports, in a test file it stays next to the place.
 - A new name differs from every name in the file, from keywords and from builtins.
 - All rules share one list of selected names.
