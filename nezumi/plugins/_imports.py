@@ -10,6 +10,7 @@ FILTERFALSE = 'filterfalse'
 FILTERFALSE_IMPORT = f'from itertools import {FILTERFALSE}'
 PARTIAL = 'partial'
 PARTIAL_IMPORT = f'from functools import {PARTIAL}'
+_IMPORTS = cst.Import | cst.ImportFrom | cst.LazyImport | cst.LazyImportFrom
 
 
 def _is_head(statement):
@@ -17,7 +18,7 @@ def _is_head(statement):
     if not isinstance(statement, cst.SimpleStatementLine):
         return False
     small = statement.body[0]
-    if isinstance(small, cst.Import | cst.ImportFrom):
+    if isinstance(small, _IMPORTS):
         return True
     return isinstance(small, cst.Expr) and isinstance(small.value, cst.SimpleString)
 

@@ -437,3 +437,11 @@ def _(t):
     expected = 'vague'
     t.equal(result, expected)
     t.end()
+
+
+@test('nezumi: regex: the constant goes after the lazy imports')
+def _(t):
+    source = "import re\nlazy import os\nlazy from io import StringIO\n\na = re.match('a+', name)\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('LETTERS'))
+    t.ok(code.index('lazy from io') < code.index('LETTERS_PATTERN = '))
+    t.end()
