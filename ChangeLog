@@ -1,3 +1,11 @@
+2026.12.23, v1.0.8
+
+fix:
+- e9167fa nezumi: names: ask again for a vague name, round and negate are verbs
+
+feature:
+- e6fb356 nezumi: trace
+
 2026.12.23, v1.0.7
 
 fix:
