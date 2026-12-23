@@ -93,3 +93,11 @@ def _(t):
 def _(t):
     t.no_report('not-target')
     t.end()
+
+
+@test(f'{NAME}: report: negation is a replacement')
+def _(t):
+    message = "Inline lambda passed to 'filter': replace with 'filterfalse(is_space, ...)'"
+    names = {'lambda a: not is_space(a)': 'filterfalse'}
+    t.report_with_options('negation', message, {'names': names})
+    t.end()

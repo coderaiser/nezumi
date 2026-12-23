@@ -51,7 +51,11 @@ def report(path, options):
     method = _method(raw(path.parent))
     if 'names' in options:
         name = name_of(path, options)
-        return f"Inline lambda passed to '{method}': extract and name it '{name}'"
+        prefix = f"Inline lambda passed to '{method}':"
+        if name != FILTERFALSE:
+            return f"{prefix} extract and name it '{name}'"
+        callee = negated(raw(path.parent), raw(path))
+        return f"{prefix} replace with '{FILTERFALSE}({callee}, ...)'"
     function = raw(path)
     source = code_of(function)
     statement = statement_of(path.parent) or path.parent
