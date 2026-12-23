@@ -266,6 +266,25 @@ def _(t):
     t.end()
 
 
+@test('nezumi: type checker: a taken name gets the other parameter in front')
+def _(t):
+    source = (
+        "a = createTypeChecker([('+', lambda _value, options: options)])\n"
+        "b = createTypeChecker([('-', lambda _path, options: options)])\n"
+    )
+    code, _places = nezumi(source, fix=True, generate=_reply('get_options'))
+    t.ok('def get_path_options(_path, options):' in code)
+    t.end()
+
+
+@test('nezumi: type checker: no other parameter, no name of its own')
+def _(t):
+    source = "get_options = 1\na = createTypeChecker([('+', lambda options: options)])\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('get_options'))
+    t.equal(code, source)
+    t.end()
+
+
 @test('nezumi: regex: the word the pattern starts with stays in the name')
 def _(t):
     source = "import re\n\na = re.match('is[A-Z]', name)\n"

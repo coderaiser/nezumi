@@ -39,6 +39,11 @@ def _mechanical(record, source, taken):
     return name if is_free else None
 
 
+def _fallback(record, taken):
+    name = record.get('fallback')
+    return None if name in taken else name
+
+
 def _with_prefix(record, name):
     prefix = record.get('prefix')
     words = name.split('_')
@@ -77,7 +82,7 @@ def _ask(record, taken, generate):
 
 def _timed_ask(record, taken, generate, log):
     started = time.monotonic()
-    name = _ask(record, taken, generate)
+    name = _ask(record, taken, generate) or _fallback(record, taken)
     name = name and _with_prefix(record, name)
     if log:
         seconds = time.monotonic() - started

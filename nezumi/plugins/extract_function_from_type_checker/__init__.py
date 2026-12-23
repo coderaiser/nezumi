@@ -1,6 +1,6 @@
 import libcst as cst
 
-from nezumi.plugins._code import code_of, context_of, movable_before, raw
+from nezumi.plugins._code import code_of, context_of, movable_before, parameters, raw
 from nezumi.plugins._lambda import extract_function, is_outer_first, name_of, path_of
 from nezumi.plugins.extract_function_from_type_checker.prompt import build_prompt
 
@@ -31,6 +31,7 @@ def report(path, options):
         'key': source,
         'style': style,
         'mechanical': None,
+        'fallback': _fallback(function),
         'prompt': lambda avoid: build_prompt(style, context, source, avoid),
     }
 
@@ -39,6 +40,15 @@ def fix(path, options):
     name = name_of(path, options)
     if name:
         extract_function(path, name, options)
+
+
+def _fallback(function):
+    body = function.body
+    names = [param.name.value for param in parameters(function)]
+    if not isinstance(body, cst.Name) or body.value not in names:
+        return None
+    others = [item.strip('_') for item in names if item != body.value and item.strip('_')]
+    return f'get_{others[0]}_{body.value}' if others else None
 
 
 def _lambdas(call):
