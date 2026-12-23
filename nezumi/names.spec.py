@@ -144,3 +144,9 @@ def _(t):
     expected = 'replace_upper'
     t.equal(result, expected)
     t.end()
+
+
+@test('nezumi: names: predicate that says nothing')
+def _(t):
+    t.not_ok(predicate_name('is_condition_met', set()))
+    t.end()

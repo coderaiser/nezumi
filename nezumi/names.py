@@ -144,6 +144,8 @@ def predicate_name(reply, taken):
     name = _snake_case(reply)
     if not name or name in taken or name.split('_')[0] not in PREDICATES:
         return None
+    if 'condition' in name.split('_'):
+        return None
     return name
 
 
