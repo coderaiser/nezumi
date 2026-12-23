@@ -1,3 +1,11 @@
+2026.12.23, v1.0.7
+
+fix:
+- fab6efe nezumi: model: download: clear the progress bar line
+
+feature:
+- 8492cb2 nezumi: better names, simple names without the model, eval
+
 2026.12.23, v1.0.6
 
 fix:
