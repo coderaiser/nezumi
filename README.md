@@ -37,7 +37,7 @@ does for JavaScript. It runs on your computer and sends no code to a remote serv
 ## Install
 
 ```sh
-uv tool install --python 3.15 nezumi
+uv tool install nezumi
 ```
 
 The first run that finds a place downloads
