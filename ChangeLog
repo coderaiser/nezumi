@@ -1,3 +1,20 @@
+2026.12.23, v1.0.2
+
+fix:
+- 9cf8026 nezumi: extract-variable-from-condition: names say why the code runs
+- 2ae71c7 nezumi: names: take the first line of the reply
+- f0e961d nezumi: progress: one line for the download
+- 71cd5f6 nezumi: names: tell the model which name is rejected
+- b2a3247 nezumi: extract-function-from-call: message of filterfalse
+
+feature:
+- 50b49d7 nezumi: add extract-constant-from-regex
+- 7fe6c6a nezumi: add extract-constant-from-number
+- 7c34818 nezumi: add extract-variable-from-condition
+- 36c842b nezumi: extract-function-from-call: add re.sub, reduce, groupby
+- acafc3e nezumi: names: get_ for key functions, examples in prompts
+- cc9b940 nezumi: def under the imports, getter names
+
 2026.12.23, v1.0.1
 
 fix:
