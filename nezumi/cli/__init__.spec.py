@@ -35,7 +35,7 @@ def _bar_of(args=(), *, stream=io.StringIO, **variables):
     return output
 
 
-def _run(args, files=None, *, stream=io.StringIO, reply='get_positive'):
+def _run(args, files=None, *, stream=io.StringIO):
     out, err = io.StringIO(), stream()
     previous = Path.cwd()
     with tempfile.TemporaryDirectory() as directory:
@@ -44,7 +44,7 @@ def _run(args, files=None, *, stream=io.StringIO, reply='get_positive'):
             for name, source in (files or {}).items():
                 Path(name).parent.mkdir(parents=True, exist_ok=True)
                 Path(name).write_text(source)
-            code = main(args, out=out, err=err, generate=stub().returns(reply))
+            code = main(args, out=out, err=err, generate=stub().returns('get_positive'))
             found = {name: Path(name).read_text() for name in files or {}}
         finally:
             os.chdir(previous)
@@ -192,24 +192,6 @@ def _(t):
     names = ['a.spec.py', 'a_test.py', 'test_a.py', 'conftest.py', 'tests/a.py']
     _code, _output, found = _run(['.', '--fix', '-f', 'dump'], dict.fromkeys(names, source))
     t.ok(all('\n    def get_' in code for code in found.values()))
-    t.end()
-
-
-@test('nezumi: cli: long conditions: off by default')
-def _(t):
-    source = 'if a and b and c:\n    run()\n'
-    _code, _output, found = _run(['a.py', '--fix', '-f', 'dump'], {'a.py': source})
-    result = found['a.py']
-    t.equal(result, source)
-    t.end()
-
-
-@test('nezumi: cli: long conditions: --conditions')
-def _(t):
-    source = 'if a and b and c:\n    run()\n'
-    args = ['a.py', '--fix', '--conditions', '-f', 'dump']
-    _code, _output, found = _run(args, {'a.py': source}, reply='is_ready')
-    t.ok(found['a.py'].startswith('is_ready = a and b and c\n'))
     t.end()
 
 

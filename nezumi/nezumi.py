@@ -7,7 +7,6 @@ from nezumi.names import (
     function_name,
     getter_name,
     pattern_name,
-    predicate_name,
     taken_names,
     unique_name,
     variable_name,
@@ -20,14 +19,13 @@ _VALIDATORS = {
     'function': function_name,
     'getter': getter_name,
     'variable': variable_name,
-    'predicate': predicate_name,
     'constant': constant_name,
     'pattern': pattern_name,
 }
 
 
-def _find(source, *, conditions):
-    _, places = _run(source, None, fix=False, conditions=conditions)
+def _find(source):
+    _, places = splin(source, fix=False, plugins=[PLUGIN])
     return [place.message for place in places]
 
 
@@ -86,20 +84,18 @@ def _name(source, records, generate, log):
     return names
 
 
-def _run(source, names, *, fix, **options):
-    found = {} if names is None else {'names': names}
-    rules = {PLUGIN.name: ['on', {**found, **options, 'is_fix': fix}]}
+def _run(source, names, *, fix, is_test):
+    rules = {PLUGIN.name: ['on', {'names': names, 'is_fix': fix, 'is_test': is_test}]}
     return splin(source, fix=fix, plugins=[PLUGIN], rules=rules)
 
 
 def nezumi(source, *, fix, generate, **options):
     """'generate(prompt, attempt)' is the reply of the model."""
-    conditions = options.get('conditions', False)
     is_test = options.get('is_test', False)
-    found = _find(source, conditions=conditions)
+    found = _find(source)
     names = _name(source, found, generate, options.get('log'))
-    _, places = _run(source, names, fix=False, is_test=is_test, conditions=conditions)
+    _, places = _run(source, names, fix=False, is_test=is_test)
     if not fix or not places:
         return source, places
-    code, _ = _run(source, names, fix=True, is_test=is_test, conditions=conditions)
+    code, _ = _run(source, names, fix=True, is_test=is_test)
     return code, places

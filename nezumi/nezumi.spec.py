@@ -157,15 +157,6 @@ def _reply(name):
     return generate
 
 
-@test('nezumi: condition gets a predicate')
-def _(t):
-    source = 'if a and b and c:\n    run()\n'
-    code, _places = nezumi(source, fix=True, generate=_reply('is_ready'), conditions=True)
-    expected = 'is_ready = a and b and c\nif is_ready:\n    run()\n'
-    t.equal(code, expected)
-    t.end()
-
-
 @test('nezumi: constant goes after a negative one')
 def _(t):
     source = 'LOW = -5\n\nis_high = level > 100\n'
@@ -197,16 +188,6 @@ def _(t):
 def _(t):
     source = 'is_high = level > 100\n'
     code, places = nezumi(source, fix=True, generate=_reply('not a name'))
-    result = [code, places]
-    expected = [source, []]
-    t.deep_equal(result, expected)
-    t.end()
-
-
-@test('nezumi: condition without a valid name stays')
-def _(t):
-    source = 'if a and b and c:\n    run()\n'
-    code, places = nezumi(source, fix=True, generate=_reply('ready'), conditions=True)
     result = [code, places]
     expected = [source, []]
     t.deep_equal(result, expected)

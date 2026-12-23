@@ -26,7 +26,6 @@ Options:
   -v, --version       print the version
   -f, --format NAME   a splin formatter (default: progress_bar, stream on CI)
       --fix           apply the fixes
-      --conditions    name long conditions of 'if'
 """
 
 
@@ -45,7 +44,6 @@ def _parse(argv):
     parser.add_argument('-v', '--version', action='store_true')
     parser.add_argument('-f', '--format')
     parser.add_argument('--fix', action='store_true')
-    parser.add_argument('--conditions', action='store_true')
     parser.add_argument('paths', nargs='*')
     return parser.parse_intermixed_args(argv)
 
@@ -150,7 +148,6 @@ def main(argv, *, out=None, err=None, generate=None):
     found = _lint(
         files,
         fix=args.fix,
-        conditions=args.conditions,
         formatter=formatter,
         out=out,
         err=err,

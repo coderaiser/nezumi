@@ -1,3 +1,5 @@
+import contextlib
+import io
 import sys
 
 from tapify import test
@@ -10,7 +12,8 @@ def _(t):
     previous = sys.argv
     sys.argv = ['nezumi', '--hello']
     try:
-        code = main()
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = main()
     finally:
         sys.argv = previous
     t.equal(code, 2)

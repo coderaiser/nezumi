@@ -5,7 +5,6 @@ from nezumi.names import (
     function_name,
     getter_name,
     pattern_name,
-    predicate_name,
     taken_names,
     variable_name,
 )
@@ -80,20 +79,6 @@ def _(t):
     t.end()
 
 
-@test('nezumi: names: predicate')
-def _(t):
-    result = predicate_name('isReady', set())
-    expected = 'is_ready'
-    t.equal(result, expected)
-    t.end()
-
-
-@test('nezumi: names: predicate without prefix')
-def _(t):
-    t.not_ok(predicate_name('ready', set()))
-    t.end()
-
-
 @test('nezumi: names: constant')
 def _(t):
     result = constant_name('adultAge', set())
@@ -143,10 +128,4 @@ def _(t):
     result = function_name('replace_upper\n\nReply with', set())
     expected = 'replace_upper'
     t.equal(result, expected)
-    t.end()
-
-
-@test('nezumi: names: predicate that says nothing')
-def _(t):
-    t.not_ok(predicate_name('is_condition_met', set()))
     t.end()

@@ -4,7 +4,6 @@ from splin.babel._table import Table
 from splin.operator import replace_with
 
 from nezumi.plugins._code import code_of, context_of, parenthesized, raw
-from nezumi.plugins._insert import insert_above
 from nezumi.plugins._lambda import name_of, path_of
 from nezumi.plugins.extract_chain_from_f_string._evaluation import statement_to_split
 from nezumi.plugins.extract_chain_from_f_string.prompt import build_prompt
@@ -46,7 +45,7 @@ def fix(path, options):
     assign = cst.Assign([target], parenthesized(raw(path)))
     line = Draft(cst.SimpleStatementLine([assign]), Table(None))
     replace_with(path, Draft(cst.Name(name), Table(None)))
-    insert_above(statement, line)
+    _insert_above(statement, line)
 
 
 def _depth(node):
@@ -66,3 +65,13 @@ def _chain(string):
     if part.equal or any(isinstance(item, cst.FormattedStringExpression) for item in spec):
         return None
     return part.expression if _depth(part.expression) >= _MIN_DEPTH else None
+
+
+def _insert_above(statement, line):
+    """The comments and blank lines go above the new line."""
+    holder = statement.parent.node
+    body = holder.body
+    index = body.index(statement.node)
+    line.leading_lines = statement.node.leading_lines
+    statement.node.leading_lines = []
+    holder.body = [*body[:index], line, *body[index:]]
