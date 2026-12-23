@@ -152,6 +152,14 @@ def constant_name(reply, taken):
     return None if not name or name in taken else name
 
 
+def pattern_name(reply, taken):
+    name = constant_name(reply, set())
+    if not name:
+        return None
+    name = f'{name.removesuffix("_PATTERN")}_PATTERN'
+    return None if name in taken else name
+
+
 def unique_name(name, taken):
     found = name
     number = 2

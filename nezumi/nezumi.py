@@ -4,6 +4,7 @@ from nezumi.names import (
     constant_name,
     function_name,
     getter_name,
+    pattern_name,
     predicate_name,
     taken_names,
     unique_name,
@@ -19,6 +20,7 @@ _VALIDATORS = {
     'variable': variable_name,
     'predicate': predicate_name,
     'constant': constant_name,
+    'pattern': pattern_name,
 }
 
 

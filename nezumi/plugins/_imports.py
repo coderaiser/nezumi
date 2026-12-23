@@ -1,3 +1,5 @@
+import itertools
+
 import libcst as cst
 from splin.babel._draft import Draft, unwrap
 from splin.babel._table import Table
@@ -23,6 +25,8 @@ def _is_head(statement):
 def _is_literal(node):
     if isinstance(node, cst.UnaryOperation):
         node = node.expression
+    if isinstance(node, cst.Call):
+        return code_of(node.func) == 're.compile'
     return isinstance(node, cst.Integer | cst.Float | cst.SimpleString)
 
 
@@ -52,6 +56,12 @@ def _module_of(path):
     originals = {id(item) for item in raw(module).body}
     body = module.node.body
     return module, body, [unwrap(item) for item in body], originals
+
+
+def head_of(module):
+    """The docstring and the imports, as code."""
+    found = itertools.takewhile(_is_head, map(unwrap, module.body))
+    return [code_of(statement).strip() for statement in found]
 
 
 def add_import(path, line):

@@ -4,6 +4,7 @@ from nezumi.names import (
     constant_name,
     function_name,
     getter_name,
+    pattern_name,
     predicate_name,
     taken_names,
     variable_name,
@@ -118,4 +119,20 @@ def _(t):
     result = constant_name('MAX_RETRIES_5', set())
     expected = 'MAX_RETRIES'
     t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: pattern gets the suffix')
+def _(t):
+    result = pattern_name('email', set())
+    expected = 'EMAIL_PATTERN'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: pattern is taken or not an identifier')
+def _(t):
+    result = [pattern_name('EMAIL_PATTERN', {'EMAIL_PATTERN'}), pattern_name('an email', set())]
+    expected = [None, None]
+    t.deep_equal(result, expected)
     t.end()

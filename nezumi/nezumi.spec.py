@@ -184,6 +184,15 @@ def _(t):
     t.end()
 
 
+@test('nezumi: regex gets a pattern')
+def _(t):
+    source = "import re\n\nfound = re.search(r'@', text)\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('at'))
+    expected = "import re\n\nAT_PATTERN = re.compile(r'@')\n\nfound = AT_PATTERN.search(text)\n"
+    t.equal(code, expected)
+    t.end()
+
+
 @test('nezumi: constant without a valid name stays')
 def _(t):
     source = 'is_high = level > 100\n'

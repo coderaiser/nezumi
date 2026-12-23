@@ -1,0 +1,77 @@
+import libcst as cst
+from splin.babel._draft import Draft
+from splin.babel._table import Table
+
+from nezumi.plugins._code import ancestors, code_of, context_of, raw, statement_of
+from nezumi.plugins._imports import add_constant, head_of
+from nezumi.plugins._lambda import name_of, path_of
+from nezumi.plugins.extract_constant_from_regex.prompt import build_prompt
+
+_ARGUMENTS_WITHOUT_FLAGS = {
+    'match': 2,
+    'search': 2,
+    'fullmatch': 2,
+    'findall': 2,
+    'finditer': 2,
+    'split': 3,
+    'sub': 4,
+    'subn': 4,
+}
+
+
+def traverse(*, push, options):
+    def visit(path):
+        pattern = _pattern(raw(path))
+        if not pattern or not _is_imported(path):
+            return
+        found = path_of(pattern, path)
+        if 'names' not in options or name_of(found, options):
+            push(found)
+
+    return {'Call': visit}
+
+
+def report(path, options):
+    if 'names' in options:
+        return f"Inline regular expression: compile it as '{name_of(path, options)}'"
+    source = code_of(raw(path))
+    statement = statement_of(path.parent) or path.parent
+    context = context_of(raw(statement))
+    return {
+        'key': source,
+        'style': 'pattern',
+        'mechanical': None,
+        'prompt': lambda avoid: build_prompt(context, source, avoid),
+    }
+
+
+def fix(path, options):
+    name = name_of(path, options)
+    if not name:
+        return
+    source = code_of(raw(path))
+    call = path.parent
+    method = raw(call).func.attr
+    add_constant(call, f'{name} = re.compile({source})')
+    call.node.func = Draft(cst.Attribute(cst.Name(name), method), Table(None))
+    call.node.args = call.node.args[1:]
+
+
+def _is_imported(path):
+    """The constant at the top needs 're' above it."""
+    *_, module = ancestors(path)
+    return 'import re' in head_of(module.node)
+
+
+def _pattern(call):
+    func = call.func
+    if not isinstance(func, cst.Attribute) or code_of(func.value) != 're':
+        return None
+    limit = _ARGUMENTS_WITHOUT_FLAGS.get(func.attr.value)
+    args = call.args
+    if not limit or not args or len(args) > limit:
+        return None
+    if any(arg.star or (arg.keyword and arg.keyword.value == 'flags') for arg in args):
+        return None
+    first = args[0]
+    return None if first.keyword or not isinstance(first.value, cst.SimpleString) else first.value
