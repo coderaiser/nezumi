@@ -151,7 +151,7 @@ def _(t):
 
 
 def _reply(name):
-    def generate(prompt, attempt):
+    def generate(prompt, attempt, **options):
         return name
 
     return generate
@@ -207,4 +207,18 @@ def _(t):
     lines = []
     nezumi(SOURCE, fix=True, generate=stub().returns('positive'), log=lines.append)
     t.ok(lines[0].startswith('lambda x: x > 0 -> no name ('))
+    t.end()
+
+
+@test('nezumi: regex is named after what it matches')
+def _(t):
+    source = "import re\n\nfound = re.search(r'->', text)\n"
+
+    def generate(prompt, attempt, max_tokens=16):
+        if prompt.startswith('In one short sentence'):
+            return f'an arrow, {max_tokens} tokens'
+        return 'arrow' if 'an arrow, 60 tokens' in prompt else 'text'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('ARROW_PATTERN = re.compile' in code)
     t.end()

@@ -20,12 +20,12 @@ def create_generate(*, ensure=ensure_model, runner=None, request_of=None):
         which = Which.GGUF(quantized_model_id=str(path.parent), quantized_filename=path.name)
         return (runner or Runner)(which=which, prefix_cache_n=0)  # ty: ignore[invalid-argument-type]
 
-    def generate(prompt, attempt):
+    def generate(prompt, attempt, max_tokens=MAX_NAME_TOKENS):
         model = load()
         request = (request_of or ChatCompletionRequest)(
             model='default',
             messages=[{'role': 'user', 'content': prompt}],
-            max_tokens=MAX_NAME_TOKENS,
+            max_tokens=max_tokens,
             temperature=TEMPERATURES[attempt],
         )
         response = model.send_chat_completion_request(request)

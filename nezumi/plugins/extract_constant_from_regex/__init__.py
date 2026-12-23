@@ -2,10 +2,10 @@ import libcst as cst
 from splin.babel._draft import Draft
 from splin.babel._table import Table
 
-from nezumi.plugins._code import ancestors, code_of, context_of, raw, statement_of
+from nezumi.plugins._code import ancestors, code_of, raw
 from nezumi.plugins._imports import add_constant, head_of
 from nezumi.plugins._lambda import name_of, path_of
-from nezumi.plugins.extract_constant_from_regex.prompt import build_prompt
+from nezumi.plugins.extract_constant_from_regex.prompt import build_prompt, build_question
 
 _ARGUMENTS_WITHOUT_FLAGS = {
     'match': 2,
@@ -35,13 +35,12 @@ def report(path, options):
     if 'names' in options:
         return f"Inline regular expression: compile it as '{name_of(path, options)}'"
     source = code_of(raw(path))
-    statement = statement_of(path.parent) or path.parent
-    context = context_of(raw(statement))
     return {
         'key': source,
         'style': 'pattern',
         'mechanical': None,
-        'prompt': lambda avoid: build_prompt(context, source, avoid),
+        'question': build_question(source),
+        'prompt': lambda avoid, description: build_prompt(description, avoid),
     }
 
 

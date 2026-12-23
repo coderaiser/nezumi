@@ -15,6 +15,7 @@ from nezumi.plugins import PLUGIN
 from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT
 
 ATTEMPTS = 10
+DESCRIPTION_TOKENS = 60
 _VALIDATORS = {
     'function': function_name,
     'getter': getter_name,
@@ -44,8 +45,16 @@ def _with_rejected(prompt, rejected):
     return f'{prompt}\nRejected: {names}. Add a word that tells this one apart.'
 
 
+def _prompt_of(record, taken, generate):
+    avoid = ', '.join(sorted(taken & record['seen']))
+    if 'question' not in record:
+        return record['prompt'](avoid)
+    description = generate(record['question'], 0, max_tokens=DESCRIPTION_TOKENS)
+    return record['prompt'](avoid, description)
+
+
 def _ask(record, taken, generate):
-    prompt = record['prompt'](', '.join(sorted(taken & record['seen'])))
+    prompt = _prompt_of(record, taken, generate)
     rejected = []
     for attempt in range(ATTEMPTS):
         reply = generate(_with_rejected(prompt, rejected), attempt)

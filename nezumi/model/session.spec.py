@@ -68,3 +68,15 @@ def _(t):
     result = options['prefix_cache_n']
     t.equal(result, 0)
     t.end()
+
+
+@test('nezumi: session: a longer reply on request')
+def _(t):
+    requests = []
+    generate = create_generate(
+        ensure=stub().returns('/c/m.gguf'), runner=_deps(requests), request_of=SimpleNamespace
+    )
+    generate('describe it', 0, max_tokens=60)
+    result = requests[0].max_tokens
+    t.equal(result, 60)
+    t.end()
