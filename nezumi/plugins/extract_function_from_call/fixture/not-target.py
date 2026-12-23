@@ -1,7 +1,6 @@
 filter(is_positive, items)
 filter(*args)
 filter()
-reduce(lambda a, b: a + b, items)
 sorted(items, lambda x: x)
 sorted(items, key=get_age)
 items.sorted(key=lambda x: x)

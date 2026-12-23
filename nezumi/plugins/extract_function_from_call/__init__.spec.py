@@ -101,3 +101,28 @@ def _(t):
     names = {'lambda a: not is_space(a)': 'filterfalse'}
     t.report_with_options('negation', message, {'names': names})
     t.end()
+
+
+@test(f'{NAME}: transform: replacement of re.sub')
+def _(t):
+    names = {'lambda found: found.group().upper()': 'replace_upper'}
+    t.transform_with_options('re-sub', {'names': names})
+    t.end()
+
+
+@test(f'{NAME}: transform: reduce')
+def _(t):
+    t.transform_with_options('reduce', {'names': {'lambda acc, x: acc * x': 'multiply_pair'}})
+    t.end()
+
+
+@test(f'{NAME}: transform: groupby')
+def _(t):
+    t.transform_with_options('groupby', NAMES)
+    t.end()
+
+
+@test(f'{NAME}: no report: methods of other objects')
+def _(t):
+    t.no_report('other-sub')
+    t.end()

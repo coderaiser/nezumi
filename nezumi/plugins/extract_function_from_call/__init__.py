@@ -10,26 +10,45 @@ from nezumi.plugins.extract_function_from_call._mechanical import mechanical_nam
 from nezumi.plugins.extract_function_from_call.prompt import build_prompt
 
 _FIRST_ARGUMENT = ('map', 'filter')
-_KEY_ARGUMENT = ('sorted', 'min', 'max')
-_KEY_METHODS = (*_KEY_ARGUMENT, 'sort')
+_KEY_ARGUMENT = ('sorted', 'min', 'max', 'sort', 'groupby')
+_MODULES = {'sub': 're', 'subn': 're', 'reduce': 'functools', 'groupby': 'itertools'}
 
 
 def _method(call):
-    if isinstance(call.func, cst.Name):
-        return call.func.value
-    if isinstance(call.func, cst.Attribute) and call.func.attr.value == 'sort':
-        return 'sort'
-    return None
+    func = call.func
+    if isinstance(func, cst.Name):
+        return None if _MODULES.get(func.value) == 're' else func.value
+    if not isinstance(func, cst.Attribute):
+        return None
+    name = func.attr.value
+    if name == 'sort':
+        return name
+    module = func.value
+    is_module = isinstance(module, cst.Name) and module.value == _MODULES.get(name)
+    return name if is_module else None
+
+
+def _positional(call, index):
+    found = call.args[index : index + 1]
+    return [arg for arg in found if not arg.keyword and not arg.star]
+
+
+def _key(call):
+    return [arg for arg in call.args if arg.keyword and arg.keyword.value == 'key']
+
+
+def _arguments(call, method):
+    if method in (*_FIRST_ARGUMENT, 'reduce'):
+        return _positional(call, 0)
+    if method in ('sub', 'subn'):
+        return _positional(call, 1)
+    if method == 'groupby':
+        return _key(call) or _positional(call, 1)
+    return _key(call) if method in _KEY_ARGUMENT else []
 
 
 def _lambda(call):
-    method = _method(call)
-    if method in _FIRST_ARGUMENT:
-        found = [arg for arg in call.args[:1] if not arg.keyword and not arg.star]
-    elif method in _KEY_METHODS:
-        found = [arg for arg in call.args if arg.keyword and arg.keyword.value == 'key']
-    else:
-        return None
+    found = _arguments(call, _method(call))
     if found and isinstance(found[0].value, cst.Lambda):
         return found[0].value
     return None
@@ -62,7 +81,7 @@ def report(path, options):
     context = context_of(raw(statement))
     return {
         'key': source,
-        'style': 'getter' if method in _KEY_METHODS else 'function',
+        'style': 'getter' if method in _KEY_ARGUMENT else 'function',
         'mechanical': mechanical_name(path.parent, function),
         'prompt': lambda avoid: build_prompt(method, context, source, avoid),
     }

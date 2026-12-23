@@ -17,6 +17,16 @@ _GUIDANCE = {
     'sort': _KEY,
     'min': _KEY,
     'max': _KEY,
+    'groupby': _KEY,
+    'sub': (
+        'It returns the text that replaces a match. '
+        "Examples: 'lambda m: m.group().upper()' is replace_upper."
+    ),
+    'subn': 'It returns the text that replaces a match. Examples: replace_upper, replace_space.',
+    'reduce': (
+        'It combines the result so far with the next item. '
+        "Examples: 'lambda a, b: a * b' is multiply_pair, 'lambda a, b: a | b' is merge_pair."
+    ),
 }
 
 
