@@ -88,11 +88,82 @@ installs `nezumi` and runs it.
 
 ## Rules
 
-| Rule | LLM |
-|---|---|
-| [extract-function-from-type-checker](nezumi/plugins/extract_function_from_type_checker) | yes |
-| [extract-function-from-call](nezumi/plugins/extract_function_from_call) | for some places |
-| [extract-chain-from-f-string](nezumi/plugins/extract_chain_from_f_string) | yes |
+### extract-function-from-type-checker
+
+A `lambda` inside of a `createTypeChecker` list becomes a `def` with a name from the model.
+
+#### 📛 Example of incorrect code
+
+```py
+is_method = createTypeChecker(
+    [
+        ('+: node.func', lambda func: func.value in METHODS),
+    ]
+)
+```
+
+#### 🍏 Example of correct code
+
+```py
+def is_known_method(func):
+    return func.value in METHODS
+
+
+is_method = createTypeChecker(
+    [
+        ('+: node.func', is_known_method),
+    ]
+)
+```
+
+### extract-function-from-call
+
+A `lambda` passed to `map` or `filter`, or as the `key` of `sorted`, `min`, `max` and `.sort`,
+becomes a named function.
+
+| 📛 Before | 🍏 After | LLM |
+|---|---|---|
+| `filter(lambda x: x > 0, items)` | `filter(is_positive, items)` | yes |
+| `sorted(users, key=lambda u: u.age)` | `sorted(users, key=get_age)` | yes |
+| `filter(lambda a: not is_space(a), items)` | `filterfalse(is_space, items)` | no |
+| `map(lambda id, pid: (id, pid), ids, pids)` | `map(create_id_pid_tuple, ids, pids)` | no |
+| `dict(map(lambda x: (x.name, x), items))` | `dict(map(create_entry, items))` | no |
+
+The `def` is placed before the statement, so it sees the variables of the function around it.
+The import of `filterfalse` is added when it is missing.
+
+#### When the code stays
+
+- The `lambda` uses a variable of a comprehension, or of a `lambda` around it.
+- The `lambda` is in a class body, or in a one line `def`.
+- The `lambda` has a default value or a `yield`.
+
+### extract-chain-from-f-string
+
+An f-string with one expression, when that expression is a chain of two or more method calls.
+
+#### 📛 Example of incorrect code
+
+```py
+url = f'{base.strip().lower()}/api'
+```
+
+#### 🍏 Example of correct code
+
+```py
+normalized_base = base.strip().lower()
+url = f'{normalized_base}/api'
+```
+
+#### When the code stays
+
+The chain must run once and every time its statement runs, so it stays when it is:
+
+- in a `lambda`, a comprehension, or a branch of `x if y else z`, `and`, `or`;
+- in the header of `if`, `while`, `for` or `with`, or in an `assert`;
+- on a line with several statements, or with a `:=`;
+- in a class body;
+- printed with `=`, as in `f'{chain=}'`.
 
 ## Names
 
