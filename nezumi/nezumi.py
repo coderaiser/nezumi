@@ -21,12 +21,23 @@ def _mechanical(record, source, taken):
     return name if is_free else None
 
 
+def _with_rejected(prompt, rejected):
+    if not rejected:
+        return prompt
+    names = ', '.join(rejected)
+    return f'{prompt}\nRejected: {names}. Add a word that tells this one apart.'
+
+
 def _ask(record, taken, generate):
     prompt = record['prompt'](', '.join(sorted(taken & record['seen'])))
+    rejected = []
     for attempt in range(ATTEMPTS):
-        name = _VALIDATORS[record['style']](generate(prompt, attempt), taken)
+        reply = generate(_with_rejected(prompt, rejected), attempt)
+        name = _VALIDATORS[record['style']](reply, taken)
         if name:
             return name
+        if reply in taken and reply not in rejected:
+            rejected.append(reply)
     return None
 
 

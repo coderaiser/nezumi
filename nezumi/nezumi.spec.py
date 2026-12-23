@@ -136,3 +136,15 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.ok('map(sort_row, rows)' in code and 'key=get_id' in code)
     t.end()
+
+
+@test('nezumi: a taken name is told to the model')
+def _(t):
+    source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
+
+    def generate(prompt, attempt):
+        return 'is_big' if 'Rejected: is_positive' in prompt else 'is_positive'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def is_big(x):' in code)
+    t.end()
