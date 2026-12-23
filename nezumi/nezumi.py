@@ -17,6 +17,7 @@ from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT
 
 ATTEMPTS = 10
 DESCRIPTION_TOKENS = 60
+_EXAMPLES = frozenset(('MULTIPLE_SLASHES_PATTERN', 'LEADING_DIGIT_PATTERN', 'QUOTED_WORD_PATTERN'))
 _VAGUE_WORDS = frozenset(('value', 'items', 'string'))
 _VAGUE_STYLES = ('function', 'variable')
 _VALIDATORS = {
@@ -28,8 +29,9 @@ _VALIDATORS = {
 }
 
 
-def _find(source):
-    _, places = splin(source, fix=False, plugins=[PLUGIN])
+def _find(source, *, is_test):
+    rules = {PLUGIN.name: ['on', {'is_test': is_test}]}
+    _, places = splin(source, fix=False, plugins=[PLUGIN], rules=rules)
     return [place.message for place in places]
 
 
@@ -48,6 +50,8 @@ def _fallback(record, taken):
 
 def _rejection(record, reply, name, taken):
     if name:
+        if name in _EXAMPLES:
+            return 'example'
         if set(record.get('banned', ())) & set(name.split('_')):
             return 'banned'
         is_vague = record['style'] in _VAGUE_STYLES and _VAGUE_WORDS & set(name.split('_'))
@@ -102,7 +106,7 @@ def _ask(record, taken, generate, entry):
             return name
         if rejection == 'vague':
             spare = spare or name
-        if rejection in ('taken', 'vague') and reply not in rejected:
+        if rejection in ('taken', 'vague', 'example') and reply not in rejected:
             rejected.append(reply)
     return spare
 
@@ -157,7 +161,7 @@ def _run(source, names, *, fix, is_test):
 def nezumi(source, *, fix, generate, **options):
     """'generate(prompt, attempt)' is the reply of the model."""
     is_test = options.get('is_test', False)
-    found = _find(source)
+    found = _find(source, is_test=is_test)
     names = _name(source, found, generate, log=options.get('log'), trace=options.get('trace'))
     _, places = _run(source, names, fix=False, is_test=is_test)
     if not fix or not places:

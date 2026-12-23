@@ -1,6 +1,7 @@
 from nezumi import nezumi
 from nezumi.eval.cases import CASES
 from nezumi.eval.holdout import FRESH, HOLDOUT
+from nezumi.eval.real import REAL
 from nezumi.model.session import create_generate
 
 _NO_NAME = 'no name'
@@ -36,7 +37,7 @@ def _line(name, case):
     return f'{name or _NO_NAME}, not one of {", ".join(names)}: {place}'
 
 
-_SETS = (('main', CASES), ('holdout', HOLDOUT), ('fresh', FRESH))
+_SETS = (('main', CASES), ('holdout', HOLDOUT), ('fresh', FRESH), ('real', REAL))
 
 
 def main(*, sets=_SETS, generate=None, write=print):

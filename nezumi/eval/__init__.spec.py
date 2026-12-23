@@ -3,6 +3,7 @@ from tapify import test
 from nezumi.eval import evaluate, main, named, report
 from nezumi.eval.cases import CASES
 from nezumi.eval.holdout import FRESH, HOLDOUT
+from nezumi.eval.real import REAL
 
 
 def _reply(name):
@@ -91,4 +92,12 @@ def _(t):
     main(sets=[('main', [CASE])], generate=_reply('is_positive'), write=lines.append)
     expected = ['main:\n1 of 1 names are good']
     t.deep_equal(lines, expected)
+    t.end()
+
+
+@test('nezumi: eval: real code with the names of its authors')
+def _(t):
+    silent = [source for source, _names in REAL if named(source, _reply('!')) is False]
+    expected = []
+    t.deep_equal(silent, expected)
     t.end()

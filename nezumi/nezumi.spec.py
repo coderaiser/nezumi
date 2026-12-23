@@ -457,3 +457,24 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.ok("NOT_OK_PATTERN = re.compile('not ok 2')" in code)
     t.end()
+
+
+@test('nezumi: a test file: no call to the model for a number')
+def _(t):
+    def generate(prompt, attempt):
+        raise AssertionError(prompt)
+
+    source = 'ok = result < 40\n'
+    code, _places = nezumi(source, fix=True, generate=generate, is_test=True)
+    t.equal(code, source)
+    t.end()
+
+
+@test('nezumi: an example of the prompt is not a name')
+def _(t):
+    source = "import re\n\na = re.match('a+', name)\n"
+    entries = _traced(source, _reply('MULTIPLE_SLASHES_PATTERN'))
+    result = [entries[0]['name'], entries[0]['attempts'][0]['rejected']]
+    expected = [None, 'example']
+    t.deep_equal(result, expected)
+    t.end()
