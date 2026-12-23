@@ -211,3 +211,33 @@ def _(t):
     _code, _output, found = _run(args, {'a.py': source}, reply='is_ready')
     t.ok(found['a.py'].startswith('is_ready = a and b and c\n'))
     t.end()
+
+
+def _log_of(**env):
+    err = io.StringIO()
+    names = ('CI', 'SPLIN_PROGRESS_BAR_COLOR')
+    old = {name: os.environ.pop(name, None) for name in names}
+    os.environ.update(env)
+    previous = Path.cwd()
+    with tempfile.TemporaryDirectory() as directory:
+        os.chdir(directory)
+        try:
+            Path('a.py').write_text(SOURCE)
+            main(['a.py'], out=io.StringIO(), err=err, generate=stub().returns('get_positive'))
+        finally:
+            os.chdir(previous)
+            os.environ.pop('CI', None)
+            os.environ.update({name: value for name, value in old.items() if value is not None})
+    return err.getvalue()
+
+
+@test('nezumi: cli: CI: log of the model')
+def _(t):
+    t.ok('nezumi: a.py: lambda x: x > 0 -> ' in _log_of(CI='1'))
+    t.end()
+
+
+@test('nezumi: cli: no CI: no log')
+def _(t):
+    t.not_ok('nezumi: a.py: lambda' in _log_of())
+    t.end()

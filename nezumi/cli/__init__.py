@@ -74,13 +74,26 @@ def _is_test(path):
     return name == 'conftest.py' or 'tests' in path.parts
 
 
+def _log_of(path, err):
+    """A run on CI is long and has no progress bar."""
+    if not os.environ.get('CI'):
+        return None
+
+    def log(line):
+        err.write(f'nezumi: {path}: {line}\n')
+        err.flush()
+
+    return log
+
+
 def _lint(files, *, formatter, out, err, **options):
     errors_count = files_count = 0
     for index, path in enumerate(files):
         source, places = '', []
         try:
             source = path.read_bytes().decode()
-            code, places = nezumi(source, is_test=_is_test(path), **options)
+            log = _log_of(path, err)
+            code, places = nezumi(source, is_test=_is_test(path), log=log, **options)
             if code != source:
                 path.write_bytes(code.encode())
         except (ParseError, UnicodeDecodeError, OSError) as error:

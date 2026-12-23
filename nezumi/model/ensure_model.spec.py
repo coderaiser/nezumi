@@ -1,3 +1,4 @@
+import io
 import logging
 
 from tapify import stub, test
@@ -68,4 +69,25 @@ def _(t):
 def _(t):
     result = _logged('the disk is almost full')
     t.equal(result, 1)
+    t.end()
+
+
+def _download_log(is_ci):
+    err = io.StringIO()
+    download = stub().returns('/cache/new.gguf')
+    ensure_model(find=stub().returns(None), download=download, err=err, is_ci=is_ci)
+    return err.getvalue()
+
+
+@test('nezumi: model: download: CI: a line before it starts')
+def _(t):
+    result = _download_log(True)
+    expected = 'nezumi: downloading the model, 2.4 GB\n'
+    t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: model: download: no CI: the bar is enough')
+def _(t):
+    t.not_ok(_download_log(False))
     t.end()

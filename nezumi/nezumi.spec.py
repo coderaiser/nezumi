@@ -211,3 +211,19 @@ def _(t):
     expected = [source, []]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('nezumi: log: a line for every place the model names')
+def _(t):
+    lines = []
+    nezumi(SOURCE, fix=True, generate=stub().returns('is_positive'), log=lines.append)
+    t.ok(lines[0].startswith('lambda x: x > 0 -> is_positive ('))
+    t.end()
+
+
+@test('nezumi: log: a place without a name')
+def _(t):
+    lines = []
+    nezumi(SOURCE, fix=True, generate=stub().returns('positive'), log=lines.append)
+    t.ok(lines[0].startswith('lambda x: x > 0 -> no name ('))
+    t.end()

@@ -1,3 +1,5 @@
+import time
+
 from splin import splin
 
 from nezumi.names import (
@@ -57,7 +59,16 @@ def _ask(record, taken, generate):
     return None
 
 
-def _name(source, records, generate):
+def _timed_ask(record, taken, generate, log):
+    started = time.monotonic()
+    name = _ask(record, taken, generate)
+    if log:
+        seconds = time.monotonic() - started
+        log(f'{record["key"]} -> {name or "no name"} ({seconds:.0f}s)')
+    return name
+
+
+def _name(source, records, generate, log):
     """Every rule takes its names from one list."""
     names = {}
     taken = taken_names(source)
@@ -67,7 +78,7 @@ def _name(source, records, generate):
         if key in names:
             continue
         record['seen'] = own
-        name = _mechanical(record, source, taken) or _ask(record, taken, generate)
+        name = _mechanical(record, source, taken) or _timed_ask(record, taken, generate, log)
         if name:
             names[key] = name
             taken.add(name)
@@ -81,9 +92,12 @@ def _run(source, names, *, fix, **options):
     return splin(source, fix=fix, plugins=[PLUGIN], rules=rules)
 
 
-def nezumi(source, *, fix, generate, is_test=False, conditions=False):
+def nezumi(source, *, fix, generate, **options):
     """'generate(prompt, attempt)' is the reply of the model."""
-    names = _name(source, _find(source, conditions=conditions), generate)
+    conditions = options.get('conditions', False)
+    is_test = options.get('is_test', False)
+    found = _find(source, conditions=conditions)
+    names = _name(source, found, generate, options.get('log'))
     _, places = _run(source, names, fix=False, is_test=is_test, conditions=conditions)
     if not fix or not places:
         return source, places

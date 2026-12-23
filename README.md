@@ -56,7 +56,8 @@ nezumi src --fix
 Report mode prints the places and changes no file. Fix mode rewrites the files.
 
 On CI (when `CI` is set) the default formatter is `stream`, and the download of the model prints no
-progress. `SPLIN_PROGRESS_BAR_COLOR` changes the color of the progress bar.
+progress bar, only log lines: one before the download, and one for every place the model names,
+with the file, the code, the name and the seconds. `SPLIN_PROGRESS_BAR_COLOR` changes the color of the progress bar.
 
 | Flag | Default | Meaning |
 |---|---|---|
