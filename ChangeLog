@@ -1,3 +1,12 @@
+2026.12.23, v1.0.3
+
+fix:
+- c92b050 nezumi: extract-variable-from-condition: off by default, --conditions turns it on
+- 7b13699 nezumi: model: no warning about HF_TOKEN
+
+feature:
+- e9cda35 nezumi: cli: log every name on CI
+
 2026.12.23, v1.0.2
 
 fix:
