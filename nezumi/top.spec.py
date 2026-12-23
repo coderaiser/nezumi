@@ -14,12 +14,12 @@ def _fix(source, name='get_position', **options):
 def _(t):
     source = (
         'import os\n\n\n'
-        'def run(table, found):\n    return sorted(found, key=lambda item: table.at(item))\n'
+        'def run(table, found):\n    return map(lambda item: table.at(item), found)\n'
     )
     expected = (
         'import os\nfrom functools import partial\n\n\n'
         'def get_position(table, item):\n    return table.at(item)\n\n\n'
-        'def run(table, found):\n    return sorted(found, key=partial(get_position, table))\n'
+        'def run(table, found):\n    return map(partial(get_position, table), found)\n'
     )
     result = _fix(source)
     t.equal(result, expected)
@@ -28,11 +28,11 @@ def _(t):
 
 @test(f'{NAME}: no imports')
 def _(t):
-    source = 'def run(a):\n    b = a.c\n    return sorted(a, key=lambda x: b[x])\n'
+    source = 'def run(a):\n    b = a.c\n    return map(lambda x: b[x], a)\n'
     expected = (
         'from functools import partial\n\n\n'
         'def get_position(b, x):\n    return b[x]\n\n\n'
-        'def run(a):\n    b = a.c\n    return sorted(a, key=partial(get_position, b))\n'
+        'def run(a):\n    b = a.c\n    return map(partial(get_position, b), a)\n'
     )
     result = _fix(source)
     t.equal(result, expected)
@@ -41,7 +41,7 @@ def _(t):
 
 @test(f'{NAME}: a test file keeps the def next to the place')
 def _(t):
-    source = 'def run(a):\n    return sorted(a, key=lambda x: a[x])\n'
+    source = 'def run(a):\n    return map(lambda x: a[x], a)\n'
     code = _fix(source, is_test=True)
     t.ok('    def get_position(x):\n        return a[x]\n' in code)
     t.end()
@@ -54,12 +54,12 @@ def _is_local(source):
 @test(f'{NAME}: a local that changes later stays a closure')
 def _(t):
     sources = [
-        'def f(a):\n    b = sorted(a, key=lambda x: a[x])\n    a = None\n',
-        'def f(a):\n    b = sorted(a, key=lambda x: c[x])\n    c = 1\n',
-        'def f(a):\n    if a:\n        c = 1\n    b = sorted(a, key=lambda x: c[x])\n',
-        'def f(a):\n    b = sorted(a, key=lambda x: b[x])\n',
-        ('def f(a):\n    def g():\n        nonlocal a\n\n    b = sorted(a, key=lambda x: a[x])\n'),
-        'partial = 1\n\n\ndef f(a):\n    b = sorted(a, key=lambda x: a[x])\n',
+        'def f(a):\n    b = map(lambda x: a[x], a)\n    a = None\n',
+        'def f(a):\n    b = map(lambda x: c[x], a)\n    c = 1\n',
+        'def f(a):\n    if a:\n        c = 1\n    b = map(lambda x: c[x], a)\n',
+        'def f(a):\n    b = map(lambda x: b[x], a)\n',
+        ('def f(a):\n    def g():\n        nonlocal a\n\n    b = map(lambda x: a[x], a)\n'),
+        'partial = 1\n\n\ndef f(a):\n    b = map(lambda x: a[x], a)\n',
     ]
     t.deep_equal([_is_local(source) for source in sources], [True] * len(sources))
     t.end()
@@ -70,7 +70,7 @@ def _(t):
     source = (
         'def f(rows):\n    for row in rows:\n        with open(row) as file:\n'
         '            import os.path\n\n'
-        '            sorted(row, key=lambda x: os.path.join(file.name, row, x))\n'
+        '            map(lambda x: os.path.join(file.name, row, x), row)\n'
     )
     t.ok('partial(get_position, os, file, row)' in _fix(source))
     t.end()
@@ -79,7 +79,7 @@ def _(t):
 @test(f'{NAME}: the same def is used once')
 def _(t):
     source = (
-        'def f(a):\n    return sorted(a, key=lambda x: x.b)\n\n\n'
+        'def f(a):\n    return map(lambda x: x.b, a)\n\n\n'
         'def g(a):\n    return min(a, key=lambda x: x.b)\n'
     )
     result = _fix(source).count('def get_position')
@@ -89,7 +89,7 @@ def _(t):
 
 @test(f'{NAME}: an import that comes after the def')
 def _(t):
-    source = 'a = sorted(b, key=lambda x: x.c)\nd = filter(lambda e: not f(e), b)\n'
+    source = 'a = map(lambda x: x.c, b)\nd = filter(lambda e: not f(e), b)\n'
     t.ok(_fix(source).startswith('from itertools import filterfalse\n\n\ndef get_position'))
     t.end()
 
@@ -137,8 +137,8 @@ def _(t):
 @test(f'{NAME}: another function with this name: a closure')
 def _(t):
     source = (
-        'def f(a):\n    return sorted(a, key=lambda x: a[x])\n\n\n'
-        'def g(b):\n    return sorted(b, key=lambda x: a[x])\n'
+        'def f(a):\n    return map(lambda x: a[x], a)\n\n\n'
+        'def g(b):\n    return map(lambda x: a[x], b)\n'
     )
     code = _fix(source)
     result = code.count('def get_position')
@@ -148,7 +148,7 @@ def _(t):
 
 @test(f'{NAME}: a test file: one def for the same lambda')
 def _(t):
-    source = 'a = sorted(b, key=lambda x: x.c)\nd = min(b, key=lambda x: x.c)\n'
+    source = 'a = map(lambda x: x.c, b)\nd = min(b, key=lambda x: x.c)\n'
     result = _fix(source, is_test=True).count('def get_position')
     t.equal(result, 1)
     t.end()
@@ -156,19 +156,19 @@ def _(t):
 
 @test(f'{NAME}: two defs keep the order')
 def _(t):
-    source = 'import os\n\na = sorted(b, key=lambda x: x.c)\nd = min(b, key=lambda x: x.e)\n'
+    source = 'import os\n\na = map(lambda x: x.c, b)\nd = min(b, key=lambda x: x.e)\n'
 
     def generate(prompt, attempt):
         return 'get_e' if 'Lambda: lambda x: x.e' in prompt else 'get_c'
 
     code, _ = nezumi(source, fix=True, generate=generate)
-    t.ok(code.index('def get_c') < code.index('def get_e') < code.index('a = sorted'))
+    t.ok(code.index('def get_c') < code.index('def get_e') < code.index('a = map'))
     t.end()
 
 
 @test(f'{NAME}: positional only params come after the locals')
 def _(t):
-    code = _fix('def f(a):\n    return sorted(a, key=lambda x, /: a[x])\n')
+    code = _fix('def f(a):\n    return map(lambda x, /: a[x], a)\n')
     t.ok('def get_position(a, x, /):' in code)
     t.end()
 
@@ -181,7 +181,7 @@ def _(t):
         '    [c] = value\n'
         '    d.e = value\n'
         '    with value as (g, h):\n'
-        '        sorted(value, key=lambda x: (a, b, c, d, g, h))\n'
+        '        map(lambda x: (a, b, c, d, g, h), value)\n'
     )
     t.ok('partial(get_position, a, b, c, g, h)' in _fix(source))
     t.end()
@@ -196,7 +196,7 @@ def _(t):
         '            pass\n'
         '        case {}:\n'
         '            pass\n'
-        '    return sorted(value, key=lambda x: rest[x])\n'
+        '    return map(lambda x: rest[x], value)\n'
     )
     t.ok(_is_local(source))
     t.end()

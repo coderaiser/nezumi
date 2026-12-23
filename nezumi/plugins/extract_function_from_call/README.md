@@ -88,8 +88,8 @@ by_name = dict(map(create_entry, items))
 ### 📛 Example of incorrect code
 
 ```py
-def get(table, found):
-    return sorted(found, key=lambda item: table.position(item))
+def get(base, items):
+    return map(lambda item: base + item, items)
 ```
 
 ### 🍏 Example of correct code
@@ -98,12 +98,12 @@ def get(table, found):
 from functools import partial
 
 
-def get_position(table, item):
-    return table.position(item)
+def add_base(base, item):
+    return base + item
 
 
-def get(table, found):
-    return sorted(found, key=partial(get_position, table))
+def get(base, items):
+    return map(partial(add_base, base), items)
 ```
 
 The locals the `lambda` reads become the first parameters of the function. `partial` takes the
@@ -115,6 +115,7 @@ In a test file (`*.spec.py`, `*_spec.py`, `test_*.py`, `*_test.py`, `conftest.py
 
 ## When the code stays
 
+- A `key` function reads a local: the `lambda` is more clear than `partial`.
 - The `lambda` uses a variable of a comprehension, or of a `lambda` around it.
 - The `lambda` is in a class body, or in a one line `def`.
 - The `lambda` has a default value or a `yield`.

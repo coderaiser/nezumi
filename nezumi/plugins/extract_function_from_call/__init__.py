@@ -6,6 +6,7 @@ from splin.operator import replace_with
 from nezumi.plugins._code import code_of, context_of, movable_before, raw, statement_of
 from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT, add_import
 from nezumi.plugins._lambda import extract_function, is_outer_first, name_of, path_of
+from nezumi.plugins._locals import passed_locals
 from nezumi.plugins.extract_function_from_call._mechanical import mechanical_name, negated
 from nezumi.plugins.extract_function_from_call.prompt import build_prompt
 
@@ -103,6 +104,8 @@ def fix(path, options):
 
 def _is_wanted(call_path, found, options):
     function = raw(found)
+    if _is_key_of_local(call_path, function):
+        return False
     negation = negated(raw(call_path), function)
     name = name_of(found, options)
     if 'names' not in options:
@@ -110,3 +113,10 @@ def _is_wanted(call_path, found, options):
     if name == FILTERFALSE:
         return bool(negation)
     return bool(name and movable_before(call_path, function))
+
+
+def _is_key_of_local(call_path, function):
+    statement = movable_before(call_path, function)
+    if not statement or _method(raw(call_path)) not in _KEY_ARGUMENT:
+        return False
+    return passed_locals(statement, function) != []

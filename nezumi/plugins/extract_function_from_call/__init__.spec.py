@@ -126,3 +126,16 @@ def _(t):
 def _(t):
     t.no_report('other-sub')
     t.end()
+
+
+@test(f'{NAME}: no report: a key that reads a local stays')
+def _(t):
+    t.no_report('key-local')
+    t.end()
+
+
+@test(f'{NAME}: no transform: a key that reads a local stays, even with a name')
+def _(t):
+    names = {'lambda item: table.position(item)': 'get_position'}
+    t.no_transform_with_options('key-local', {'names': names})
+    t.end()

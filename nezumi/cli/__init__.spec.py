@@ -188,7 +188,7 @@ def _(t):
 
 @test('nezumi: cli: test files keep the def next to the place')
 def _(t):
-    source = 'def f(a):\n    return sorted(a, key=lambda x: a[x])\n'
+    source = 'def f(a):\n    return map(lambda x: a[x], a)\n'
     names = ['a.spec.py', 'a_test.py', 'test_a.py', 'conftest.py', 'tests/a.py']
     _code, _output, found = _run(['.', '--fix', '-f', 'dump'], dict.fromkeys(names, source))
     t.ok(all('\n    def get_' in code for code in found.values()))
