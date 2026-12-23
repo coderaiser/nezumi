@@ -1,12 +1,15 @@
+import re
+
 import libcst as cst
 from splin.babel._draft import Draft
 from splin.babel._table import Table
 
-from nezumi.plugins._code import ancestors, code_of, raw
+from nezumi.plugins._code import ancestors, code_of, context_of, raw, statement_of
 from nezumi.plugins._imports import add_constant, head_of
 from nezumi.plugins._lambda import name_of, path_of
 from nezumi.plugins.extract_constant_from_regex.prompt import build_prompt, build_question
 
+_LITERAL_START = re.compile(r'[rb]*[\'"]+\^?([a-z]{2,})(?=\[|\\)')
 _LOOKAROUNDS = ('(?=', '(?!', '(?<=', '(?<!')
 _ARGUMENTS_WITHOUT_FLAGS = {
     'match': 2,
@@ -36,12 +39,14 @@ def report(path, options):
     if 'names' in options:
         return f"Inline regular expression: compile it as '{name_of(path, options)}'"
     source = code_of(raw(path))
+    context = context_of(raw(statement_of(path.parent) or path.parent))
     return {
         'key': source,
         'style': 'pattern',
         'mechanical': None,
+        'prefix': _prefix(raw(path)),
         'question': build_question(source),
-        'prompt': lambda avoid, description: build_prompt(description, avoid),
+        'prompt': lambda avoid, description: build_prompt(context, description, avoid),
     }
 
 
@@ -55,6 +60,11 @@ def fix(path, options):
     add_constant(call, f'{name} = re.compile({source})')
     call.node.func = Draft(cst.Attribute(cst.Name(name), method), Table(None))
     call.node.args = call.node.args[1:]
+
+
+def _prefix(pattern):
+    found = _LITERAL_START.match(pattern.value)
+    return found[1].upper() if found else None
 
 
 def _is_imported(path):

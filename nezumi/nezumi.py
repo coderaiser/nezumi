@@ -39,6 +39,14 @@ def _mechanical(record, source, taken):
     return name if is_free else None
 
 
+def _with_prefix(record, name):
+    prefix = record.get('prefix')
+    words = name.split('_')
+    if not prefix or prefix in words:
+        return name
+    return f'{prefix}_{words[0]}_PATTERN'
+
+
 def _with_rejected(prompt, rejected):
     if not rejected:
         return prompt
@@ -70,6 +78,7 @@ def _ask(record, taken, generate):
 def _timed_ask(record, taken, generate, log):
     started = time.monotonic()
     name = _ask(record, taken, generate)
+    name = name and _with_prefix(record, name)
     if log:
         seconds = time.monotonic() - started
         log(f'{record["key"]} -> {name or "no name"} ({seconds:.0f}s)')

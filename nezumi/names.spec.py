@@ -164,3 +164,11 @@ def _(t):
     expected = 'get_default_value'
     t.equal(result, expected)
     t.end()
+
+
+@test('nezumi: names: pattern: a vague word says nothing about the text')
+def _(t):
+    result = [pattern_name('SPACE_COUNT', set()), pattern_name('VALUE_PATTERN', set())]
+    expected = [None, None]
+    t.deep_equal(result, expected)
+    t.end()

@@ -7,6 +7,7 @@ import libcst as cst
 from nezumi.plugins._code import descendants
 
 _PATTERN_WORDS = 2
+_VAGUE = frozenset(('COUNT', 'VALUE', 'STRING', 'TEXT'))
 _FILLERS = frozenset(('value', 'result', 'new', 'func', 'function', 'custom', 'other', 'alt'))
 PREDICATES = ('is', 'has', 'can', 'should', 'will')
 VERBS = frozenset(
@@ -162,7 +163,7 @@ def pattern_name(reply, taken):
     if not name:
         return None
     words = name.removesuffix('_PATTERN').split('_')
-    if len(words) > _PATTERN_WORDS:
+    if len(words) > _PATTERN_WORDS or _VAGUE & set(words):
         return None
     name = '_'.join((*words, 'PATTERN'))
     return None if name in taken else name

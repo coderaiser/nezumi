@@ -239,6 +239,19 @@ def _(t):
     t.end()
 
 
+@test('nezumi: regex: the model sees the code to name the pattern')
+def _(t):
+    prompts = []
+
+    def generate(prompt, attempt, **options):
+        prompts.append(prompt)
+        return 'SPACES'
+
+    nezumi("import re\n\nclean = re.sub(' {2,}', ' ', text)\n", fix=True, generate=generate)
+    t.ok("Code: clean = re.sub(' {2,}', ' ', text)" in prompts[-1])
+    t.end()
+
+
 @test('nezumi: a taken name: the model is asked for a word from the code')
 def _(t):
     source = 'a = filter(lambda x: x > 0, items)\nb = filter(lambda x: x > 1, items)\n'
@@ -250,4 +263,29 @@ def _(t):
 
     nezumi(source, fix=True, generate=generate)
     t.ok('Add a word from the parameters or the code.' in prompts[-1])
+    t.end()
+
+
+@test('nezumi: regex: the word the pattern starts with stays in the name')
+def _(t):
+    source = "import re\n\na = re.match('is[A-Z]', name)\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('UPPERCASE_LETTER'))
+    t.ok("IS_UPPERCASE_PATTERN = re.compile('is[A-Z]')" in code)
+    t.end()
+
+
+@test('nezumi: regex: the word of the pattern is in the name')
+def _(t):
+    source = "import re\n\na = re.match('^is[A-Z]', name)\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('IS_PREDICATE'))
+    t.ok('IS_PREDICATE_PATTERN = re.compile(' in code)
+    t.end()
+
+
+@test('nezumi: log: the name that goes to the code')
+def _(t):
+    source = "import re\n\na = re.match('is[A-Z]', name)\n"
+    lines = []
+    nezumi(source, fix=True, generate=_reply('UPPERCASE_LETTER'), log=lines.append)
+    t.ok('-> IS_UPPERCASE_PATTERN' in lines[0])
     t.end()
