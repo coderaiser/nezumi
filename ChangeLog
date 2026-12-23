@@ -1,3 +1,8 @@
+2026.12.23, v1.0.9
+
+fix:
+- 3a09511 nezumi: constants and defs go after lazy imports
+
 2026.12.23, v1.0.8
 
 fix:
