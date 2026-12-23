@@ -11,7 +11,11 @@ _NO_NAME = 'no name'
 def report(results):
     bad = [_line(name, case) for name, is_good, case in results if not is_good]
     good = len(results) - len(bad)
-    return '\n'.join((*bad, f'{good} of {len(results)} names are good'))
+    total = f'{good} of {len(results)} names are good'
+    left = sum(name is None for name, _is_good, _case in results)
+    if left:
+        total = f'{total}, {left} left as is'
+    return '\n'.join((*bad, total))
 
 
 def named(source, generate):

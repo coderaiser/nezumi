@@ -4,6 +4,7 @@ from nezumi.names import (
     constant_name,
     function_name,
     getter_name,
+    is_weak,
     pattern_name,
     taken_names,
     variable_name,
@@ -198,4 +199,24 @@ def _(t):
     result = pattern_name('ANSI_RE_PATTERN', set())
     expected = 'ANSI_PATTERN'
     t.equal(result, expected)
+    t.end()
+
+
+@test('nezumi: names: weak: a constant that says nothing')
+def _(t):
+    replies = ['LIMIT', 'MAX_VALUE', 'number_1', 'MATCHED_PATTERN', 'MATCHING_ARROW_PATTERN']
+    result = [is_weak(reply, 'constant') for reply in replies]
+    t.deep_equal(result, [True] * len(replies))
+    t.end()
+
+
+@test('nezumi: names: weak: a word of the subject is enough, a function is not checked')
+def _(t):
+    result = [
+        is_weak('MAX_RETRIES', 'constant'),
+        is_weak('EMAIL_PATTERN', 'pattern'),
+        is_weak('!', 'constant'),
+        is_weak('get_value', 'getter'),
+    ]
+    t.deep_equal(result, [False] * len(result))
     t.end()

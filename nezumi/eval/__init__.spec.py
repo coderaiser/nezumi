@@ -110,3 +110,14 @@ def _(t):
     expected = []
     t.deep_equal(silent, expected)
     t.end()
+
+
+@test('nezumi: eval: report: the places without a name are counted')
+def _(t):
+    result = report(evaluate([CASE], _reply('!')))
+    expected = (
+        'no name, not one of is_positive: a = filter(lambda x: x > 1, items)\n'
+        '0 of 1 names are good, 1 left as is'
+    )
+    t.equal(result, expected)
+    t.end()

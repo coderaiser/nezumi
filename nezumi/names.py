@@ -9,6 +9,26 @@ from nezumi.plugins._code import descendants
 _PATTERN_WORDS = 2
 _VAGUE = frozenset(('COUNT', 'VALUE', 'STRING', 'TEXT', 'PATTERN'))
 _NOISE = frozenset(('RE', 'REGEX'))
+_WEAK_STYLES = ('constant', 'pattern')
+_MATCHED = frozenset(('MATCH', 'MATCHED', 'MATCHING'))
+_EMPTY = frozenset(
+    (
+        *_VAGUE,
+        *_NOISE,
+        *_MATCHED,
+        'CONST',
+        'CONSTANT',
+        'LENGTH',
+        'LIMIT',
+        'MAGIC',
+        'MAX',
+        'MIN',
+        'NUM',
+        'NUMBER',
+        'SIZE',
+        'THRESHOLD',
+    )
+)
 _FILLERS = frozenset(('value', 'result', 'new', 'func', 'function', 'custom', 'other', 'alt'))
 PREDICATES = ('is', 'has', 'can', 'should', 'will')
 VERBS = frozenset(
@@ -159,6 +179,14 @@ def constant_name(reply, taken):
     name = _snake_case(reply)
     name = name and _VALUE_SUFFIX.sub('', name).upper()
     return name if name and _is_free(name, taken) else None
+
+
+def is_weak(reply, style):
+    name = style in _WEAK_STYLES and constant_name(reply, set())
+    if not name:
+        return False
+    words = set(name.split('_'))
+    return bool(words & _MATCHED) or words <= _EMPTY
 
 
 def pattern_name(reply, taken):

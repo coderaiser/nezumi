@@ -315,16 +315,21 @@ def is_adult(age):
 #### 🍏 Example of correct code
 
 ```py
-ADULT_AGE = 18
+MIN_AGE = 18
 
 
 def is_adult(age):
-    return age >= ADULT_AGE
+    return age >= MIN_AGE
 ```
+
+No call to the model when the comparison gives the name: `len(path) > 255` is `MAX_PATH_LENGTH`,
+`age >= 18` is `MIN_AGE`. The model names a number compared with `==` or `!=`, and a subject that
+says nothing, such as `x` or `value`.
 
 #### When the code stays
 
 The number is `0`, `1`, `2` or `-1`, or both sides are numbers.
+The name from the model is weak, such as `LIMIT` or `MAX_VALUE`.
 
 ### extract-constant-from-regex
 
@@ -356,7 +361,7 @@ def check(text):
 
 The call has flags, or `import re` is not at the top of the file. An expression with a lookaround,
 such as `(?=x)`, stays too: the model has no good name for it. A name has one or two words before
-`_PATTERN`.
+`_PATTERN`. A weak name, such as `MATCHED_PATTERN`, is not taken: the expression stays.
 
 ## Names
 
@@ -367,6 +372,7 @@ such as `(?=x)`, stays too: the model has no good name for it. A name has one or
 - All rules share one list of selected names.
 - A function or variable name with a vague word, `value`, `items` or `string`, is asked again. It stays
   when the model has no other name.
+- A weak constant name is not asked again: the place stays.
 - A name that is not valid is asked again with a higher temperature, up to 10 times. Then the place stays.
 
 ## Exit codes

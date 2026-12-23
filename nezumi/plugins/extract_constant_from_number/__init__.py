@@ -6,6 +6,7 @@ from splin.operator import replace_with
 from nezumi.plugins._code import code_of, context_of, raw, statement_of
 from nezumi.plugins._imports import add_constant
 from nezumi.plugins._lambda import path_of
+from nezumi.plugins.extract_constant_from_number._bound import bound_name
 from nezumi.plugins.extract_constant_from_number.prompt import build_prompt
 
 _OBVIOUS = (0, 1, 2)
@@ -33,6 +34,7 @@ def report(path, options):
         'key': source,
         'style': 'constant',
         'mechanical': None,
+        'simple': bound_name(raw(path.parent)),
         'prompt': lambda avoid: build_prompt(context, source, number, avoid),
     }
 

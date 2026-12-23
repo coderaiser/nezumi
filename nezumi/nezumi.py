@@ -7,6 +7,7 @@ from nezumi.names import (
     function_name,
     getter_name,
     is_padded,
+    is_weak,
     pattern_name,
     taken_names,
     unique_name,
@@ -49,6 +50,8 @@ def _fallback(record, taken):
 
 
 def _rejection(record, reply, name, taken):
+    if is_weak(reply, record['style']):
+        return 'weak'
     if name:
         if name in _EXAMPLES:
             return 'example'
@@ -104,6 +107,8 @@ def _ask(record, taken, generate, entry):
         entry['attempts'].append({'prompt': asked, 'reply': reply, 'rejected': rejection})
         if not rejection:
             return name
+        if rejection == 'weak':
+            break
         if rejection == 'vague':
             spare = spare or name
         if rejection in ('taken', 'vague', 'example') and reply not in rejected:

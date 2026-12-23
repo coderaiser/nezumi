@@ -186,7 +186,7 @@ def _(t):
 
 @test('nezumi: constant without a valid name stays')
 def _(t):
-    source = 'is_high = level > 100\n'
+    source = 'is_high = level == 100\n'
     code, places = nezumi(source, fix=True, generate=_reply('not a name'))
     result = [code, places]
     expected = [source, []]
@@ -477,4 +477,26 @@ def _(t):
     result = [entries[0]['name'], entries[0]['attempts'][0]['rejected']]
     expected = [None, 'example']
     t.deep_equal(result, expected)
+    t.end()
+
+
+@test('nezumi: constant: the name from the comparison, no model')
+def _(t):
+    source = 'is_long = len(path) > 255\n'
+    code, _places = nezumi(source, fix=True, generate=_reply('not a name'))
+    expected = 'MAX_PATH_LENGTH = 255\n\nis_long = len(path) > MAX_PATH_LENGTH\n'
+    t.equal(code, expected)
+    t.end()
+
+
+@test('nezumi: a weak name: the place stays, the model is asked once')
+def _(t):
+    source = 'is_high = level == 100\n'
+    replies = iter(['limit', 'max_level'])
+
+    def generate(prompt, attempt):
+        return next(replies)
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.equal(code, source)
     t.end()
