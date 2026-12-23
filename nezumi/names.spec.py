@@ -136,3 +136,11 @@ def _(t):
     expected = [None, None]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('nezumi: names: the first line of the reply')
+def _(t):
+    result = function_name('replace_upper\n\nReply with', set())
+    expected = 'replace_upper'
+    t.equal(result, expected)
+    t.end()
