@@ -1,3 +1,11 @@
+2026.12.23, v1.0.6
+
+fix:
+- 1e8f8cf nezumi: extract-function-from-call: a key that reads a local stays
+- 893775d nezumi: extract-function-from-type-checker: other parameter for a taken name
+- 116291e nezumi: extract-constant-from-regex: names say what the code matches
+- c69f2ec nezumi: names: a filler word does not tell a taken name apart
+
 2026.12.23, v1.0.5
 
 fix:
