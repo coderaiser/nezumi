@@ -47,7 +47,8 @@ def _predicate(body, param):
             return name
     method = _method_of(body, param)
     if method and method.startswith('is'):
-        return f'is_{method.removeprefix("is").removeprefix("_")}'
+        attribute_of = method.removeprefix('is').removeprefix('_')
+        return f'is_{attribute_of}'
     if isinstance(body, cst.Comparison) and source.endswith(' is None'):
         attribute = _attribute_of(body.left, param)
         return attribute and f'has_no_{attribute}'

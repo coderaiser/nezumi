@@ -32,7 +32,8 @@ def _(t):
         'is_digit',
         'is_file',
     ]
-    t.deep_equal(_names('filter', sources), expected)
+    result = _names('filter', sources)
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -47,7 +48,8 @@ def _(t):
         'lambda path: path.read_text()',
     ]
     expected = ['get_email', 'double', 'square', 'to_int', 'strip_name', 'read_text']
-    t.deep_equal(_names('map', sources), expected)
+    result = _names('map', sources)
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -55,7 +57,8 @@ def _(t):
 def _(t):
     sources = ['lambda u: u.age', 'lambda w: len(w)', 'lambda name: name.lower()']
     expected = ['get_age', 'get_length', 'get_lower']
-    t.deep_equal(_names('sort', sources), expected)
+    result = _names('sort', sources)
+    t.deep_equal(result, expected)
     t.end()
 
 
@@ -74,7 +77,8 @@ def _(t):
         'lambda x: x.a.b',
         'lambda x: x == 0',
     ]
-    t.deep_equal(_names('map', sources), [None] * len(sources))
+    result = _names('map', sources)
+    t.deep_equal(result, [None] * len(sources))
     t.end()
 
 
@@ -93,5 +97,6 @@ def _(t):
 def _(t):
     sources = ['lambda x: not x.a', 'lambda x: x.a', 'lambda x: -x']
     result = [is_negation(cst.parse_expression(source)) for source in sources]
-    t.deep_equal(result, [True, False, False])
+    expected = [True, False, False]
+    t.deep_equal(result, expected)
     t.end()

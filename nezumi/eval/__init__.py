@@ -6,6 +6,12 @@ from nezumi.model.session import create_generate
 _NO_NAME = 'no name'
 
 
+def report(results):
+    bad = [_line(name, case) for name, is_good, case in results if not is_good]
+    good = len(results) - len(bad)
+    return '\n'.join((*bad, f'{good} of {len(results)} names are good'))
+
+
 def named(source, generate):
     """False when the model is not asked, None when it gives no name."""
     lines = []
@@ -28,12 +34,6 @@ def _line(name, case):
     source, names = case
     place = source.strip().splitlines()[-1].strip()
     return f'{name or _NO_NAME}, not one of {", ".join(names)}: {place}'
-
-
-def report(results):
-    bad = [_line(name, case) for name, is_good, case in results if not is_good]
-    good = len(results) - len(bad)
-    return '\n'.join((*bad, f'{good} of {len(results)} names are good'))
 
 
 _SETS = (('main', CASES), ('holdout', HOLDOUT), ('fresh', FRESH))

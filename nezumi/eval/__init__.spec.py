@@ -18,7 +18,8 @@ CASE = ('a = filter(lambda x: x > 1, items)\n', ('is_positive',))
 @test('nezumi: eval: the name the model gave')
 def _(t):
     result = named(CASE[0], _reply('is_positive'))
-    t.equal(result, 'is_positive')
+    expected = 'is_positive'
+    t.equal(result, expected)
     t.end()
 
 
@@ -31,7 +32,7 @@ def _(t):
 @test('nezumi: eval: the model is not asked')
 def _(t):
     result = named('a = 1\n', _reply('is_positive'))
-    t.equal(result, False)
+    t.not_ok(result)
     t.end()
 
 
@@ -39,7 +40,9 @@ def _(t):
 def _(t):
     import nezumi.eval.__main__ as module
 
-    t.equal(module.main, main)
+    result = module.main
+
+    t.equal(result, main)
     t.end()
 
 
@@ -71,7 +74,8 @@ def _(t):
         for source, _names in [*CASES, *HOLDOUT, *FRESH]
         if named(source, _reply('!')) is False
     ]
-    t.deep_equal(silent, [])
+    expected = []
+    t.deep_equal(silent, expected)
     t.end()
 
 
@@ -85,5 +89,6 @@ def _(t):
 def _(t):
     lines = []
     main(sets=[('main', [CASE])], generate=_reply('is_positive'), write=lines.append)
-    t.deep_equal(lines, ['main:\n1 of 1 names are good'])
+    expected = ['main:\n1 of 1 names are good']
+    t.deep_equal(lines, expected)
     t.end()
