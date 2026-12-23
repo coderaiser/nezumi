@@ -32,7 +32,9 @@ runs:
     - shell: bash
       run: |
         echo "::group::Install"
-        UV_CACHE_DIR="$HOME/.cache/nezumi-uv" uv tool install --python 3.15 nezumi
+        UV_CACHE_DIR="$HOME/.cache/nezumi-uv" uv tool install --python 3.15 nezumi \
+          --index https://abetlen.github.io/llama-cpp-python/whl/cpu \
+          --no-build-package llama-cpp-python
         echo "::endgroup::"
     - if: inputs.run == '1' && inputs.fix != '0'
       shell: bash

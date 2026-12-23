@@ -1,30 +1,31 @@
-from types import SimpleNamespace
+import os
 
 from tapify import stub, test
 
 from nezumi.model.session import create_generate
 
 
-def _deps(replies):
-    class Runner:
-        def __init__(self, which, prefix_cache_n):
-            self.which = which
-            self.prefix_cache_n = prefix_cache_n
+def _llama(requests, options=None):
+    class Llama:
+        def __init__(self, **kwargs):
+            if options is not None:
+                options.update(kwargs)
 
-        def send_chat_completion_request(self, request):
-            replies.append(request)
-            message = SimpleNamespace(content=' is_positive ')
-            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+        def create_chat_completion(self, **request):
+            requests.append(request)
+            return {'choices': [{'message': {'content': ' is_positive '}}]}
 
-    return Runner
+    return Llama
+
+
+def _generate(requests, options=None):
+    ensure = stub().returns('/c/m.gguf')
+    return create_generate(ensure=ensure, llama=_llama(requests, options))
 
 
 @test('nezumi: session: reply')
 def _(t):
-    generate = create_generate(
-        ensure=stub().returns('/c/m.gguf'), runner=_deps([]), request_of=SimpleNamespace
-    )
-    result = generate('name it', 0)
+    result = _generate([])('name it', 0)
     expected = 'is_positive'
     t.equal(result, expected)
     t.end()
@@ -33,7 +34,7 @@ def _(t):
 @test('nezumi: session: the model loads once')
 def _(t):
     ensure = stub().returns('/c/m.gguf')
-    generate = create_generate(ensure=ensure, runner=_deps([]), request_of=SimpleNamespace)
+    generate = create_generate(ensure=ensure, llama=_llama([]))
     generate('one', 0)
     generate('two', 0)
     t.called_once(ensure)
@@ -43,40 +44,29 @@ def _(t):
 @test('nezumi: session: temperature grows, the history is one message')
 def _(t):
     requests = []
-    generate = create_generate(
-        ensure=stub().returns('/c/m.gguf'), runner=_deps(requests), request_of=SimpleNamespace
-    )
+    generate = _generate(requests)
     generate('one', 0)
     generate('two', 9)
-    result = [(request.temperature, len(request.messages)) for request in requests]
+    result = [(request['temperature'], len(request['messages'])) for request in requests]
     expected = [(0, 1), (1.3, 1)]
     t.deep_equal(result, expected)
-    t.end()
-
-
-@test('nezumi: session: no cache of prompts')
-def _(t):
-    options = {}
-
-    def runner(**kwargs):
-        options.update(kwargs)
-        return _deps([])(**kwargs)
-
-    create_generate(ensure=stub().returns('/c/m.gguf'), runner=runner, request_of=SimpleNamespace)(
-        'name it', 0
-    )
-    result = options['prefix_cache_n']
-    t.equal(result, 0)
     t.end()
 
 
 @test('nezumi: session: a longer reply on request')
 def _(t):
     requests = []
-    generate = create_generate(
-        ensure=stub().returns('/c/m.gguf'), runner=_deps(requests), request_of=SimpleNamespace
-    )
-    generate('describe it', 0, max_tokens=60)
-    result = requests[0].max_tokens
+    _generate(requests)('describe it', 0, max_tokens=60)
+    result = requests[0]['max_tokens']
     t.equal(result, 60)
+    t.end()
+
+
+@test('nezumi: session: the model file and all the cores')
+def _(t):
+    options = {}
+    _generate([], options)('name it', 0)
+    result = [options['model_path'], options['n_threads']]
+    expected = ['/c/m.gguf', os.cpu_count()]
+    t.deep_equal(result, expected)
     t.end()

@@ -23,7 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "splin>=0.17,<0.18",
-    "mistralrs==0.9.5",
+    "llama-cpp-python==0.3.38",
     "huggingface_hub>=1.0",
     "tqdm>=4.66",
 ]
@@ -36,6 +36,17 @@ Releases = "https://github.com/coderaiser/nezumi/releases"
 
 [project.scripts]
 nezumi = "nezumi.__main__:main"
+
+[tool.uv]
+no-build-package = ["llama-cpp-python"]
+
+[[tool.uv.index]]
+name = "llama-cpu"
+url = "https://abetlen.github.io/llama-cpp-python/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+llama-cpp-python = { index = "llama-cpu" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["nezumi"]

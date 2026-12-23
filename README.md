@@ -37,14 +37,16 @@ does for JavaScript. It runs on your computer and sends no code to a remote serv
 ## Install
 
 ```sh
-uv tool install nezumi
+uv tool install nezumi --index https://abetlen.github.io/llama-cpp-python/whl/cpu
 ```
+
+With `pip`, add `--extra-index-url` with the same address. PyPI has only the sources of
+[llama-cpp-python](https://github.com/abetlen/llama-cpp-python), without the index it is compiled.
 
 The first run that finds a place downloads
 [Phi-4-mini-instruct](https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF)
-(`Q4_K_M`, about 2.5 GB) into the Hugging Face cache. It needs about 4 GB of free memory.
-[mistralrs](https://pypi.org/project/mistralrs/) has wheels for Linux (x86_64, aarch64),
-macOS (arm64) and Windows (x86_64), there is none for Intel macOS.
+(`Q4_K_M`, about 2.5 GB) into the Hugging Face cache. It needs about 5 GB of free memory.
+The index has wheels for Linux (x86_64, aarch64), macOS (arm64) and Windows (x86_64).
 
 ## Use
 
