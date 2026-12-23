@@ -1,10 +1,21 @@
 import libcst as cst
+from splin.operator import createTypeChecker
 
 from nezumi.plugins._code import code_of, context_of, movable_before, parameters, raw
 from nezumi.plugins._lambda import extract_function, is_outer_first, name_of, path_of
+from nezumi.plugins.extract_function_from_call._simple import predicate_name
 from nezumi.plugins.extract_function_from_type_checker.prompt import build_prompt
 
 _VALUES = (cst.Name, cst.Attribute, cst.Subscript)
+
+_is_type_checker = createTypeChecker(
+    [
+        ('-: func -> !Name',),
+        ('-: func.value', '!=', 'createTypeChecker'),
+        ('-: args.length', '=', 0),
+        ('+: args.0.value -> List',),
+    ]
+)
 
 
 def traverse(*, push, options):
@@ -31,6 +42,7 @@ def report(path, options):
         'key': source,
         'style': style,
         'mechanical': None,
+        'simple': predicate_name(function),
         'fallback': _fallback(function),
         'prompt': lambda avoid: build_prompt(style, context, source, avoid),
     }
@@ -52,9 +64,7 @@ def _fallback(function):
 
 
 def _lambdas(call):
-    if not isinstance(call.func, cst.Name) or call.func.value != 'createTypeChecker':
-        return
-    if not call.args or not isinstance(call.args[0].value, cst.List):
+    if not _is_type_checker(call):
         return
     for element in call.args[0].value.elements:
         if isinstance(element.value, cst.List | cst.Tuple):

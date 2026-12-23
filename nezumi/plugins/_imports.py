@@ -3,6 +3,7 @@ import itertools
 import libcst as cst
 from splin.babel._draft import Draft, unwrap
 from splin.babel._table import Table
+from splin.operator import createTypeChecker
 
 from nezumi.plugins._code import ancestors, code_of, raw
 
@@ -10,17 +11,18 @@ FILTERFALSE = 'filterfalse'
 FILTERFALSE_IMPORT = f'from itertools import {FILTERFALSE}'
 PARTIAL = 'partial'
 PARTIAL_IMPORT = f'from functools import {PARTIAL}'
-_IMPORTS = cst.Import | cst.ImportFrom | cst.LazyImport | cst.LazyImportFrom
 
-
-def _is_head(statement):
-    """A docstring or an import."""
-    if not isinstance(statement, cst.SimpleStatementLine):
-        return False
-    small = statement.body[0]
-    if isinstance(small, _IMPORTS):
-        return True
-    return isinstance(small, cst.Expr) and isinstance(small.value, cst.SimpleString)
+_is_head = createTypeChecker(
+    [
+        '-: -> !SimpleStatementLine',
+        '+: body.0 -> Import',
+        '+: body.0 -> ImportFrom',
+        '+: body.0 -> LazyImport',
+        '+: body.0 -> LazyImportFrom',
+        '-: body.0 -> !Expr',
+        '+: body.0.value -> SimpleString',
+    ]
+)
 
 
 def _is_literal(node):

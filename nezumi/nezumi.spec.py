@@ -500,3 +500,11 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.equal(code, source)
     t.end()
+
+
+@test('nezumi: type checker: the name from the code, no model')
+def _(t):
+    source = "check = createTypeChecker([('+', lambda node: isinstance(node, Call))])\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('not a name'))
+    t.ok('def is_call(node):' in code)
+    t.end()

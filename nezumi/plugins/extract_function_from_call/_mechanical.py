@@ -1,10 +1,35 @@
 """Names that do not need the model."""
 
 import libcst as cst
+from splin.operator import createTypeChecker
 
 from nezumi.plugins._code import raw
 
 _PAIR = 2
+
+_is_filter = createTypeChecker(
+    [
+        ('-: func -> !Name',),
+        ('+: func.value', '=', 'filter'),
+    ]
+)
+
+_is_dict = createTypeChecker(
+    [
+        ('-: -> !Call',),
+        ('-: func -> !Name',),
+        ('+: func.value', '=', 'dict'),
+    ]
+)
+
+_is_negated_call = createTypeChecker(
+    [
+        '-: -> !UnaryOperation',
+        '-: operator -> !Not',
+        '-: expression -> !Call',
+        '+: expression.func -> Name',
+    ]
+)
 
 
 def _plain_params(function):
@@ -25,13 +50,9 @@ def _plain_names(items):
 def negated(call, function):
     """'filter(lambda a: not f(a), items)' gives 'f'."""
     body = function.body
-    if not isinstance(call.func, cst.Name) or call.func.value != 'filter':
-        return None
-    if not isinstance(body, cst.UnaryOperation) or not isinstance(body.operator, cst.Not):
+    if not _is_filter(call) or not _is_negated_call(body):
         return None
     inner = body.expression
-    if not isinstance(inner, cst.Call) or not isinstance(inner.func, cst.Name):
-        return None
     params = _plain_params(function)
     if not params or len(params) != 1 or any(arg.keyword for arg in inner.args):
         return None
@@ -55,9 +76,7 @@ def _entry_name(call_path, function):
     if not params or len(params) != 1 or not outer:
         return None
     wrapper = raw(outer)
-    if not isinstance(wrapper, cst.Call) or not isinstance(wrapper.func, cst.Name):
-        return None
-    if wrapper.func.value != 'dict' or raw(call_path).func.value != 'map':
+    if not _is_dict(wrapper) or raw(call_path).func.value != 'map':
         return None
     if not isinstance(function.body, cst.Tuple) or len(function.body.elements) != _PAIR:
         return None

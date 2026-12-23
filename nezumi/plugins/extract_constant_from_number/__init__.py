@@ -1,7 +1,7 @@
 import libcst as cst
 from splin.babel._draft import Draft
 from splin.babel._table import Table
-from splin.operator import replace_with
+from splin.operator import createTypeChecker, replace_with
 
 from nezumi.plugins._code import code_of, context_of, raw, statement_of
 from nezumi.plugins._imports import add_constant
@@ -10,6 +10,17 @@ from nezumi.plugins.extract_constant_from_number._bound import bound_name
 from nezumi.plugins.extract_constant_from_number.prompt import build_prompt
 
 _OBVIOUS = (0, 1, 2)
+
+_is_number = createTypeChecker(
+    [
+        '+: -> Integer',
+        '+: -> Float',
+        '-: -> !UnaryOperation',
+        '-: operator -> !Minus',
+        '+: expression -> Integer',
+        '+: expression -> Float',
+    ]
+)
 
 
 def traverse(*, push, options):
@@ -46,12 +57,6 @@ def fix(path, options):
     number = code_of(raw(path))
     replace_with(path, Draft(cst.Name(name), Table(None)))
     add_constant(path.parent, f'{name} = {number}')
-
-
-def _is_number(node):
-    if isinstance(node, cst.UnaryOperation) and isinstance(node.operator, cst.Minus):
-        node = node.expression
-    return isinstance(node, cst.Integer | cst.Float)
 
 
 def _number(comparison):

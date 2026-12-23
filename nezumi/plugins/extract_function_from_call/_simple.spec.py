@@ -100,3 +100,47 @@ def _(t):
     expected = [True, False, False]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test(f'{NAME}: a type check and a membership in a constant')
+def _(t):
+    sources = [
+        'lambda node: isinstance(node, Call)',
+        'lambda item: isinstance(item.value, cst.SimpleString)',
+        'lambda path: path.node.name in BUILTINS',
+        'lambda word: word in ALLOWED',
+    ]
+    result = _names('filter', sources)
+    expected = ['is_call', 'is_simple_string', 'is_builtin', 'is_allowed']
+    t.deep_equal(result, expected)
+    t.end()
+
+
+@test(f'{NAME}: no name: another subject, several types, not a constant')
+def _(t):
+    sources = [
+        'lambda node: isinstance(other, Call)',
+        'lambda node: isinstance(node, (Call, Name))',
+        'lambda node: issubclass(node, Call)',
+        'lambda node: node not in SEEN',
+        'lambda node: node in seen',
+        'lambda node: other.name in SEEN',
+        'lambda node: 0 < node < LIMIT',
+    ]
+    result = _names('filter', sources)
+    t.deep_equal(result, [None] * len(sources))
+    t.end()
+
+
+@test(f'{NAME}: reduce: a sum and a product of two parameters')
+def _(t):
+    sources = [
+        'lambda a, b: a + b',
+        'lambda a, b: a * b',
+        'lambda a, b: a - b',
+        'lambda a, b: a + 1',
+    ]
+    result = _names('reduce', sources)
+    expected = ['add', 'multiply', None, None]
+    t.deep_equal(result, expected)
+    t.end()

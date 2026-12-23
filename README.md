@@ -208,7 +208,9 @@ kept = filter(is_positive, items)
 emails = map(get_email, users)
 ```
 
-No call to the model when the shape of the `lambda` gives the name. A predicate with `not` never
+No call to the model when the shape of the `lambda` gives the name. `isinstance(x, Call)` is `is_call`,
+`x.name in BUILTINS` is `is_builtin`, and in `reduce` `a + b` is `add`, `a * b` is `multiply`.
+The first two work in a `createTypeChecker` list too. A predicate with `not` never
 gets `not` or `non` in its name.
 
 #### Tuple and entry

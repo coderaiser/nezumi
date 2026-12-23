@@ -3,6 +3,7 @@ import re
 import libcst as cst
 from splin.babel._draft import Draft
 from splin.babel._table import Table
+from splin.operator import createTypeChecker
 
 from nezumi.plugins._code import ancestors, code_of, context_of, raw, statement_of
 from nezumi.plugins._imports import add_constant, head_of
@@ -22,6 +23,14 @@ _ARGUMENTS_WITHOUT_FLAGS = {
     'sub': 4,
     'subn': 4,
 }
+
+_is_re_call = createTypeChecker(
+    [
+        ('-: func -> !Attribute',),
+        ('-: func.value -> !Name',),
+        ('+: func.value.value', '=', 're'),
+    ]
+)
 
 
 def traverse(*, push, options):
@@ -76,9 +85,9 @@ def _is_imported(path):
 
 
 def _pattern(call):
-    func = call.func
-    if not isinstance(func, cst.Attribute) or code_of(func.value) != 're':
+    if not _is_re_call(call):
         return None
+    func = call.func
     limit = _ARGUMENTS_WITHOUT_FLAGS.get(func.attr.value)
     args = call.args
     if not limit or not args or len(args) > limit:
