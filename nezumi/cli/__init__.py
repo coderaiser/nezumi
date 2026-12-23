@@ -26,6 +26,7 @@ Options:
   -v, --version       print the version
   -f, --format NAME   a splin formatter (default: progress_bar, stream on CI)
       --fix           apply the fixes
+      --conditions    name long conditions of 'if'
 """
 
 
@@ -44,6 +45,7 @@ def _parse(argv):
     parser.add_argument('-v', '--version', action='store_true')
     parser.add_argument('-f', '--format')
     parser.add_argument('--fix', action='store_true')
+    parser.add_argument('--conditions', action='store_true')
     parser.add_argument('paths', nargs='*')
     return parser.parse_intermixed_args(argv)
 
@@ -72,13 +74,13 @@ def _is_test(path):
     return name == 'conftest.py' or 'tests' in path.parts
 
 
-def _lint(files, *, fix, formatter, out, err, generate):  # noqa: PLR0913
+def _lint(files, *, formatter, out, err, **options):
     errors_count = files_count = 0
     for index, path in enumerate(files):
         source, places = '', []
         try:
             source = path.read_bytes().decode()
-            code, places = nezumi(source, fix=fix, generate=generate, is_test=_is_test(path))
+            code, places = nezumi(source, is_test=_is_test(path), **options)
             if code != source:
                 path.write_bytes(code.encode())
         except (ParseError, UnicodeDecodeError, OSError) as error:
@@ -135,6 +137,7 @@ def main(argv, *, out=None, err=None, generate=None):
     found = _lint(
         files,
         fix=args.fix,
+        conditions=args.conditions,
         formatter=formatter,
         out=out,
         err=err,

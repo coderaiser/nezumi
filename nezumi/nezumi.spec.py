@@ -160,7 +160,7 @@ def _reply(name):
 @test('nezumi: condition gets a predicate')
 def _(t):
     source = 'if a and b and c:\n    run()\n'
-    code, _places = nezumi(source, fix=True, generate=_reply('is_ready'))
+    code, _places = nezumi(source, fix=True, generate=_reply('is_ready'), conditions=True)
     expected = 'is_ready = a and b and c\nif is_ready:\n    run()\n'
     t.equal(code, expected)
     t.end()
@@ -206,7 +206,7 @@ def _(t):
 @test('nezumi: condition without a valid name stays')
 def _(t):
     source = 'if a and b and c:\n    run()\n'
-    code, places = nezumi(source, fix=True, generate=_reply('ready'))
+    code, places = nezumi(source, fix=True, generate=_reply('ready'), conditions=True)
     result = [code, places]
     expected = [source, []]
     t.deep_equal(result, expected)

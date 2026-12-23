@@ -1,6 +1,7 @@
 # extract-variable-from-condition
 
-The condition of an `if` with three or more parts of `and`, `or` gets a name.
+The condition of an `if` with three or more parts of `and`, `or` gets a name. This rule is off by
+default, `--conditions` turns it on.
 
 ## 📛 Example of incorrect code
 

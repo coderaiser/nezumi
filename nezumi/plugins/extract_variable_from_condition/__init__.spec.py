@@ -6,10 +6,11 @@ test = create_test(__file__, PLUGIN)
 
 NAME = 'nezumi/extract-variable-from-condition'
 NAMES = {
+    'conditions': True,
     'names': {
         'user.email and user.is_active and not user.banned': 'can_get_mail',
         'first and second or third': 'is_ready',
-    }
+    },
 }
 
 
@@ -34,11 +35,17 @@ def _(t):
 
 @test(f'{NAME}: no transform: no name')
 def _(t):
-    t.no_transform('mixed')
+    t.no_transform_with_options('mixed', {'conditions': True})
     t.end()
 
 
 @test(f'{NAME}: no report: short, elif, while, class, walrus')
 def _(t):
-    t.no_report('kept')
+    t.no_report_with_options('kept', {'conditions': True})
+    t.end()
+
+
+@test(f'{NAME}: no report: off by default')
+def _(t):
+    t.no_report('mixed')
     t.end()

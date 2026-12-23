@@ -24,8 +24,8 @@ _VALIDATORS = {
 }
 
 
-def _find(source):
-    _, places = splin(source, fix=False, plugins=[PLUGIN])
+def _find(source, *, conditions):
+    _, places = _run(source, None, fix=False, conditions=conditions)
     return [place.message for place in places]
 
 
@@ -75,16 +75,17 @@ def _name(source, records, generate):
     return names
 
 
-def _run(source, names, *, fix, is_test):
-    rules = {PLUGIN.name: ['on', {'names': names, 'is_fix': fix, 'is_test': is_test}]}
+def _run(source, names, *, fix, **options):
+    found = {} if names is None else {'names': names}
+    rules = {PLUGIN.name: ['on', {**found, **options, 'is_fix': fix}]}
     return splin(source, fix=fix, plugins=[PLUGIN], rules=rules)
 
 
-def nezumi(source, *, fix, generate, is_test=False):
+def nezumi(source, *, fix, generate, is_test=False, conditions=False):
     """'generate(prompt, attempt)' is the reply of the model."""
-    names = _name(source, _find(source), generate)
-    _, places = _run(source, names, fix=False, is_test=is_test)
+    names = _name(source, _find(source, conditions=conditions), generate)
+    _, places = _run(source, names, fix=False, is_test=is_test, conditions=conditions)
     if not fix or not places:
         return source, places
-    code, _ = _run(source, names, fix=True, is_test=is_test)
+    code, _ = _run(source, names, fix=True, is_test=is_test, conditions=conditions)
     return code, places

@@ -20,7 +20,7 @@ _MIN_OPERANDS = 3
 
 def traverse(*, push, options):
     def visit(path):
-        if not _is_wanted(path):
+        if not options.get('conditions') or not _is_wanted(path):
             return
         found = path_of(raw(path).test, path)
         if 'names' not in options or name_of(found, options):

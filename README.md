@@ -64,6 +64,7 @@ progress. `SPLIN_PROGRESS_BAR_COLOR` changes the color of the progress bar.
 | `-v`, `--version` | off | print the version |
 | `-f`, `--format` | `progress_bar` | a [splin](https://github.com/coderaiser/splin) formatter |
 | `--fix` | off | apply the fixes |
+| `--conditions` | off | name long conditions of `if` |
 
 A directory is searched for `*.py` files. Hidden directories, `__pycache__` and `fixture`
 directories are skipped. A file named on the command line is always linted.
@@ -271,7 +272,8 @@ The chain must run once and every time its statement runs, so it stays when it i
 
 ### extract-variable-from-condition
 
-The condition of an `if` with three or more parts of `and`, `or` gets a name.
+The condition of an `if` with three or more parts of `and`, `or` gets a name. This rule is off by
+default, `--conditions` turns it on.
 
 #### 📛 Example of incorrect code
 
