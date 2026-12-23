@@ -172,3 +172,11 @@ def _(t):
     expected = [None, None]
     t.deep_equal(result, expected)
     t.end()
+
+
+@test('nezumi: names: round and negate are verbs')
+def _(t):
+    result = [function_name('round_values', set()), function_name('negate_number', set())]
+    expected = ['round_values', 'negate_number']
+    t.deep_equal(result, expected)
+    t.end()

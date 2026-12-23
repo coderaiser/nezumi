@@ -365,6 +365,8 @@ such as `(?=x)`, stays too: the model has no good name for it. A name has one or
 - A function goes under the imports, in a test file it stays next to the place.
 - A new name differs from every name in the file, from keywords and from builtins.
 - All rules share one list of selected names.
+- A function or variable name with a vague word, `value`, `items` or `string`, is asked again. It stays
+  when the model has no other name.
 - A name that is not valid is asked again with a higher temperature, up to 10 times. Then the place stays.
 
 ## Exit codes

@@ -407,3 +407,33 @@ def _(t):
     code, _places = nezumi(source, fix=True, generate=generate)
     t.ok('def is_blank(line):' in code)
     t.end()
+
+
+@test('nezumi: a vague word: the model is asked for another name')
+def _(t):
+    source = 'a = map(lambda price: price * 1.2, prices)\n'
+
+    def generate(prompt, attempt):
+        return 'add_tax' if 'Rejected: scale_value' in prompt else 'scale_value'
+
+    code, _places = nezumi(source, fix=True, generate=generate)
+    t.ok('def add_tax(price):' in code)
+    t.end()
+
+
+@test('nezumi: a vague word stays when there is no other name')
+def _(t):
+    source = 'a = map(lambda price: price * 1.2, prices)\n'
+    code, _places = nezumi(source, fix=True, generate=_reply('scale_value'))
+    t.ok('def scale_value(price):' in code)
+    t.end()
+
+
+@test('nezumi: trace: a vague word')
+def _(t):
+    source = 'a = map(lambda price: price * 1.2, prices)\n'
+    entry = _traced(source, _reply('scale_value'))[0]
+    result = entry['attempts'][0]['rejected']
+    expected = 'vague'
+    t.equal(result, expected)
+    t.end()

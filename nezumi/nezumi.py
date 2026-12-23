@@ -17,6 +17,8 @@ from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT
 
 ATTEMPTS = 10
 DESCRIPTION_TOKENS = 60
+_VAGUE_WORDS = frozenset(('value', 'items', 'string'))
+_VAGUE_STYLES = ('function', 'variable')
 _VALIDATORS = {
     'function': function_name,
     'getter': getter_name,
@@ -46,7 +48,10 @@ def _fallback(record, taken):
 
 def _rejection(record, reply, name, taken):
     if name:
-        return 'banned' if set(record.get('banned', ())) & set(name.split('_')) else None
+        if set(record.get('banned', ())) & set(name.split('_')):
+            return 'banned'
+        is_vague = record['style'] in _VAGUE_STYLES and _VAGUE_WORDS & set(name.split('_'))
+        return 'vague' if is_vague else None
     return 'taken' if reply in taken or is_padded(reply, taken) else 'invalid'
 
 
@@ -86,6 +91,7 @@ def _prompt_of(record, taken, generate, entry):
 def _ask(record, taken, generate, entry):
     prompt = _prompt_of(record, taken, generate, entry)
     rejected = []
+    spare = None
     for attempt in range(ATTEMPTS):
         asked = _with_rejected(prompt, rejected)
         reply = generate(asked, attempt)
@@ -94,9 +100,11 @@ def _ask(record, taken, generate, entry):
         entry['attempts'].append({'prompt': asked, 'reply': reply, 'rejected': rejection})
         if not rejection:
             return name
-        if rejection == 'taken' and reply not in rejected:
+        if rejection == 'vague':
+            spare = spare or name
+        if rejection in ('taken', 'vague') and reply not in rejected:
             rejected.append(reply)
-    return None
+    return spare
 
 
 def _timed_ask(record, taken, generate, log, entry):
