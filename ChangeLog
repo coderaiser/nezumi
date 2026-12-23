@@ -1,3 +1,13 @@
+2026.12.23, v1.0.5
+
+fix:
+- 1e52a97 nezumi: extract-constant-from-regex: short names, lookarounds stay
+- 6cf3999 nezumi: extract-constant-from-regex: name what the expression matches
+
+feature:
+- 38c04c5 nezumi: model: llama.cpp instead of mistralrs
+- 3f70e91 nezumi: actions: add macos
+
 2026.12.23, v1.0.4
 
 fix:
