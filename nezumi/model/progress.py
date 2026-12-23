@@ -33,7 +33,7 @@ def create_progress_class(out=None, *, is_ci=None):
             percent = min(int(max(self.n, self.transferred) * 100 // self.total), 100)
             if self.percent is None or percent > self.percent:
                 self.percent = percent
-                out.write(f'\rnezumi: downloading model... {percent}%')
+                out.write(f'\r\x1b[2Knezumi: downloading model... {percent}%')
 
         def close(self):
             if getattr(self, 'percent', None) is not None:

@@ -17,7 +17,7 @@ def _(t):
     bar.update(1)
     written = out.getvalue()
     bar.close()
-    expected = '\rnezumi: downloading model... 50%'
+    expected = '\r\x1b[2Knezumi: downloading model... 50%'
     t.equal(written, expected)
     t.end()
 
@@ -61,7 +61,7 @@ def _(t):
     bar.update(50)
     written = out.getvalue()
     bar.close()
-    expected = '\rnezumi: downloading model... 70%'
+    expected = '\r\x1b[2Knezumi: downloading model... 70%'
     t.equal(written, expected)
     t.end()
 
