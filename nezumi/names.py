@@ -119,6 +119,16 @@ def function_name(reply, taken):
     return None if name in taken else name
 
 
+def getter_name(reply, taken):
+    """A bare noun gets the 'get_' prefix, any other verb is not a getter."""
+    name = _snake_case(reply)
+    if not name:
+        return None
+    if name.split('_')[0] not in VERBS:
+        name = f'get_{name}'
+    return name if name.startswith('get_') and name not in taken else None
+
+
 def variable_name(reply, taken):
     name = _snake_case(reply)
     if not name or name in taken or name.split('_')[0] in PREDICATES:

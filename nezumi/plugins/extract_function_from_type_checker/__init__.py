@@ -4,6 +4,8 @@ from nezumi.plugins._code import code_of, context_of, movable_before, raw
 from nezumi.plugins._lambda import extract_function, is_outer_first, name_of, path_of
 from nezumi.plugins.extract_function_from_type_checker.prompt import build_prompt
 
+_VALUES = (cst.Name, cst.Attribute, cst.Subscript)
+
 
 def traverse(*, push, options):
     def visit(path):
@@ -24,18 +26,19 @@ def report(path, options):
     function = raw(path)
     source = code_of(function)
     context = context_of(raw(movable_before(path.parent, function)))
+    style = 'getter' if isinstance(function.body, _VALUES) else 'function'
     return {
         'key': source,
-        'style': 'function',
+        'style': style,
         'mechanical': None,
-        'prompt': lambda avoid: build_prompt(context, source, avoid),
+        'prompt': lambda avoid: build_prompt(style, context, source, avoid),
     }
 
 
 def fix(path, options):
     name = name_of(path, options)
     if name:
-        extract_function(path, name)
+        extract_function(path, name, options)
 
 
 def _lambdas(call):

@@ -2,7 +2,11 @@ _PREDICATE = (
     'It returns True or False. Name it like a predicate, starting with is_, has_ or can_. '
     'Examples: is_positive, has_owner.'
 )
-_KEY = 'It returns the key to order by. Examples: get_age, get_name.'
+_KEY = (
+    'It returns the value to order by. The name starts with get_ and says what that value is: '
+    'the result of the last call or attribute, not the object it is taken from. '
+    'Examples: for "u: u.age" answer get_age, for "x: store.price(x.id)" answer get_price.'
+)
 _GUIDANCE = {
     'filter': _PREDICATE,
     'map': (

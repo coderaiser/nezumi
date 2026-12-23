@@ -59,7 +59,17 @@ def _files_of(argument):
 
 
 def _collect(paths):
-    return list(dict.fromkeys(*_files_of(argument) for argument in paths))
+    files = []
+    for argument in paths:
+        files += [path for path in _files_of(argument) if path not in files]
+    return files
+
+
+def _is_test(path):
+    name = path.name
+    if name.endswith(('.spec.py', '_spec.py', '_test.py')) or name.startswith('test_'):
+        return True
+    return name == 'conftest.py' or 'tests' in path.parts
 
 
 def _lint(files, *, fix, formatter, out, err, generate):  # noqa: PLR0913
@@ -68,7 +78,7 @@ def _lint(files, *, fix, formatter, out, err, generate):  # noqa: PLR0913
         source, places = '', []
         try:
             source = path.read_bytes().decode()
-            code, places = nezumi(source, fix=fix, generate=generate)
+            code, places = nezumi(source, fix=fix, generate=generate, is_test=_is_test(path))
             if code != source:
                 path.write_bytes(code.encode())
         except (ParseError, UnicodeDecodeError, OSError) as error:

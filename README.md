@@ -170,7 +170,9 @@ The chain must run once and every time its statement runs, so it stays when it i
 
 ## Names
 
-- Names are in `snake_case`. A function name starts with a verb, a predicate with `is_`, `has_` or `can_`.
+- Names are in `snake_case`. A function name starts with a verb, a predicate with `is_`, `has_` or `can_`,
+  a `key=` function with `get_`.
+- A function goes under the imports, in a test file it stays next to the place.
 - A new name differs from every name in the file, from keywords and from builtins.
 - All rules share one list of selected names.
 - A name that is not valid is asked again with a higher temperature, up to 10 times. Then the place stays.

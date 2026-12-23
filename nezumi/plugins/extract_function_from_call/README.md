@@ -11,8 +11,32 @@ becomes a named function.
 | `map(lambda id, pid: (id, pid), ids, pids)` | `map(create_id_pid_tuple, ids, pids)` | no |
 | `dict(map(lambda x: (x.name, x), items))` | `dict(map(create_entry, items))` | no |
 
-The `def` is placed before the statement, so it sees the variables of the function around it.
-The import of `filterfalse` is added when it is missing.
+The `def` goes under the imports. The locals the `lambda` reads become its first parameters:
+
+```py
+# before
+def get(table, found):
+    return sorted(found, key=lambda item: table.position(item))
+
+
+# after
+from functools import partial
+
+
+def get_position(table, item):
+    return table.position(item)
+
+
+def get(table, found):
+    return sorted(found, key=partial(get_position, table))
+```
+
+`partial` takes the value at once. So when a local can get another value later, the `def` stays
+before the statement and sees the variable itself. The same happens when `partial` or the
+function name is already used. In a test file (`*.spec.py`, `*_spec.py`, `test_*.py`,
+`*_test.py`, `conftest.py`, `tests/`) the `def` always stays before the statement.
+
+The imports of `filterfalse` and `partial` are added when they are missing.
 
 ## When the code stays
 

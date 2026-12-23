@@ -1,11 +1,11 @@
 from splin import splin
 
-from nezumi.names import function_name, taken_names, unique_name, variable_name
+from nezumi.names import function_name, getter_name, taken_names, unique_name, variable_name
 from nezumi.plugins import PLUGIN
-from nezumi.plugins.extract_function_from_call._imports import FILTERFALSE, IMPORT
+from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT
 
 ATTEMPTS = 10
-_VALIDATORS = {'function': function_name, 'variable': variable_name}
+_VALIDATORS = {'function': function_name, 'getter': getter_name, 'variable': variable_name}
 
 
 def _find(source):
@@ -17,7 +17,7 @@ def _mechanical(record, source, taken):
     name = record['mechanical']
     if name != FILTERFALSE:
         return name and unique_name(name, taken)
-    is_free = name not in taken or IMPORT in source.splitlines()
+    is_free = name not in taken or FILTERFALSE_IMPORT in source.splitlines()
     return name if is_free else None
 
 
@@ -48,16 +48,16 @@ def _name(source, records, generate):
     return names
 
 
-def _run(source, names, *, fix):
-    rules = {PLUGIN.name: ['on', {'names': names, 'is_fix': fix}]}
+def _run(source, names, *, fix, is_test):
+    rules = {PLUGIN.name: ['on', {'names': names, 'is_fix': fix, 'is_test': is_test}]}
     return splin(source, fix=fix, plugins=[PLUGIN], rules=rules)
 
 
-def nezumi(source, *, fix, generate):
+def nezumi(source, *, fix, generate, is_test=False):
     """'generate(prompt, attempt)' is the reply of the model."""
     names = _name(source, _find(source), generate)
-    _, places = _run(source, names, fix=False)
+    _, places = _run(source, names, fix=False, is_test=is_test)
     if not fix or not places:
         return source, places
-    code, _ = _run(source, names, fix=True)
+    code, _ = _run(source, names, fix=True, is_test=is_test)
     return code, places

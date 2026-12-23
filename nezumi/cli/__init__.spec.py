@@ -44,7 +44,7 @@ def _run(args, files=None, *, stream=io.StringIO):
             for name, source in (files or {}).items():
                 Path(name).parent.mkdir(parents=True, exist_ok=True)
                 Path(name).write_text(source)
-            code = main(args, out=out, err=err, generate=stub().returns('is_positive'))
+            code = main(args, out=out, err=err, generate=stub().returns('get_positive'))
             found = {name: Path(name).read_text() for name in files or {}}
         finally:
             os.chdir(previous)
@@ -61,14 +61,14 @@ def _(t):
 @test('nezumi: cli: report: output')
 def _(t):
     _code, output, _files = _run(['.', '-f', 'dump'], {'a.py': SOURCE})
-    t.ok('is_positive' in output)
+    t.ok('get_positive' in output)
     t.end()
 
 
 @test('nezumi: cli: fix: file and exit code')
 def _(t):
     code, _output, files = _run(['a.py', '--fix', '-f', 'dump'], {'a.py': SOURCE})
-    t.ok(code == 0 and 'def is_positive' in files['a.py'])
+    t.ok(code == 0 and 'def get_positive' in files['a.py'])
     t.end()
 
 
@@ -153,7 +153,7 @@ def _(t):
 @test('nezumi: cli: CI: the places are printed')
 def _(t):
     output = _bar_of(CI='1')
-    t.ok('is_positive' in output)
+    t.ok('get_positive' in output)
     t.end()
 
 
@@ -175,4 +175,21 @@ def _(t):
 def _(t):
     output = _bar_of(stream=_Terminal, SPLIN_PROGRESS_BAR_COLOR='#000000')
     t.ok('38;2;0;0;0m' in output)
+    t.end()
+
+
+@test('nezumi: cli: several paths')
+def _(t):
+    files = {'a.py': SOURCE, 'b.py': SOURCE, 'c.py': SOURCE}
+    _code, _output, found = _run(['a.py', 'b.py', 'c.py', '--fix', '-f', 'dump'], files)
+    t.ok(all('def get_' in source for source in found.values()))
+    t.end()
+
+
+@test('nezumi: cli: test files keep the def next to the place')
+def _(t):
+    source = 'def f(a):\n    return sorted(a, key=lambda x: a[x])\n'
+    names = ['a.spec.py', 'a_test.py', 'test_a.py', 'conftest.py', 'tests/a.py']
+    _code, _output, found = _run(['.', '--fix', '-f', 'dump'], dict.fromkeys(names, source))
+    t.ok(all('\n    def get_' in code for code in found.values()))
     t.end()

@@ -51,7 +51,7 @@ def parenthesized(node):
     return node.with_changes(lpar=[cst.LeftParen()], rpar=[cst.RightParen()])
 
 
-def _parameters(function):
+def parameters(function):
     params = function.params
     stars = [params.star_arg, params.star_kwarg]
     found = [*params.posonly_params, *params.params, *params.kwonly_params]
@@ -68,7 +68,7 @@ def _read_names(node):
 def _bound_by(node):
     """The names a 'def' placed outside of the node cannot see."""
     if isinstance(node, cst.Lambda):
-        return {param.name.value for param in _parameters(node)}
+        return {param.name.value for param in parameters(node)}
     if not isinstance(node, _COMPREHENSIONS):
         return set()
     found = set()
@@ -77,6 +77,14 @@ def _bound_by(node):
         found |= _read_names(loop.target)
         loop = loop.inner_for_in
     return found
+
+
+def lambda_reads(function):
+    """The names the body takes from outside, in the order of the code."""
+    found = descendants(function.body)
+    read = _read_names(function.body) - _bound_by(function)
+    names = [node.value for node in found if isinstance(node, cst.Name) and node.value in read]
+    return list(dict.fromkeys(names))
 
 
 def ancestors(path):
@@ -108,7 +116,7 @@ def is_in_class(statement):
 
 def movable_before(path, function):
     """The statement a 'def' made from the lambda can be placed before."""
-    if any(param.default for param in _parameters(function)):
+    if any(param.default for param in parameters(function)):
         return None
     if any(isinstance(node, cst.Yield) for node in descendants(function)):
         return None

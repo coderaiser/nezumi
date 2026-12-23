@@ -4,13 +4,14 @@ from splin.babel._table import Table
 from splin.operator import replace_with
 
 from nezumi.plugins._code import code_of, context_of, movable_before, raw, statement_of
+from nezumi.plugins._imports import FILTERFALSE, FILTERFALSE_IMPORT, add_import
 from nezumi.plugins._lambda import extract_function, is_outer_first, name_of, path_of
-from nezumi.plugins.extract_function_from_call._imports import FILTERFALSE, add_filterfalse
 from nezumi.plugins.extract_function_from_call._mechanical import mechanical_name, negated
 from nezumi.plugins.extract_function_from_call.prompt import build_prompt
 
 _FIRST_ARGUMENT = ('map', 'filter')
 _KEY_ARGUMENT = ('sorted', 'min', 'max')
+_KEY_METHODS = (*_KEY_ARGUMENT, 'sort')
 
 
 def _method(call):
@@ -25,7 +26,7 @@ def _lambda(call):
     method = _method(call)
     if method in _FIRST_ARGUMENT:
         found = [arg for arg in call.args[:1] if not arg.keyword and not arg.star]
-    elif method in (*_KEY_ARGUMENT, 'sort'):
+    elif method in _KEY_METHODS:
         found = [arg for arg in call.args if arg.keyword and arg.keyword.value == 'key']
     else:
         return None
@@ -57,7 +58,7 @@ def report(path, options):
     context = context_of(raw(statement))
     return {
         'key': source,
-        'style': 'function',
+        'style': 'getter' if method in _KEY_METHODS else 'function',
         'mechanical': mechanical_name(path.parent, function),
         'prompt': lambda avoid: build_prompt(method, context, source, avoid),
     }
@@ -68,13 +69,13 @@ def fix(path, options):
     if not name:
         return
     if name != FILTERFALSE:
-        extract_function(path, name)
+        extract_function(path, name, options)
         return
     call = path.parent
     callee = negated(raw(call), raw(path))
     replace_with(path, Draft(cst.Name(callee), Table(None)))
     replace_with(path_of(raw(call).func, call), Draft(cst.Name(FILTERFALSE), Table(None)))
-    add_filterfalse(call)
+    add_import(call, FILTERFALSE_IMPORT)
 
 
 def _is_wanted(call_path, found, options):
