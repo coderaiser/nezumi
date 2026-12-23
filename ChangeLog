@@ -1,3 +1,8 @@
+2026.12.23, v1.0.10
+
+fix:
+- 5e6b11f nezumi: extract-constant-from-regex: name a plain text regex after its words
+
 2026.12.23, v1.0.9
 
 fix:
