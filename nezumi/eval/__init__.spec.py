@@ -107,5 +107,6 @@ def _(t):
 @test('nezumi: eval: every author case asks the model for its name')
 def _(t):
     silent = [source for source, _names in AUTHORS if named(source, _reply('!')) is False]
-    t.deep_equal(silent, [])
+    expected = []
+    t.deep_equal(silent, expected)
     t.end()
