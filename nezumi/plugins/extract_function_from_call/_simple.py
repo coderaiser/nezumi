@@ -90,7 +90,8 @@ def _checked_type(body, param):
         return None
     kind = body.args[1].value
     name = kind.attr.value if isinstance(kind, cst.Attribute) else kind.value
-    return f'is_{_CAMEL.sub("_", name).lower()}'
+    attribute_code = _CAMEL.sub('_', name).lower()
+    return f'is_{attribute_code}'
 
 
 def _member_of(body, param):
