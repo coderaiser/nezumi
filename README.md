@@ -293,6 +293,9 @@ normalized_base = base.strip().lower()
 url = f'{normalized_base}/api'
 ```
 
+No call to the model when the chain only cleans a string: `base.strip().lower()` is
+`normalized_base`, and `_CAMEL.sub('_', name).lower()` is `normalized_name`.
+
 #### When the code stays
 
 The chain must run once and every time its statement runs, so it stays when it is:

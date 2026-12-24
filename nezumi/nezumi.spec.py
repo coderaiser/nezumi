@@ -112,8 +112,8 @@ def _(t):
 @test('nezumi: chain with a line break gets parentheses')
 def _(t):
     source = "url = f'''{base.strip()\n.lower()}'''\n"
-    code, _places = nezumi(source, fix=True, generate=stub().returns('base_name'))
-    t.ok(code.startswith('base_name = (base.strip()\n.lower())\n'))
+    code, _places = nezumi(source, fix=True, generate=stub().returns('not a name'))
+    t.ok(code.startswith('normalized_base = (base.strip()\n.lower())\n'))
     t.end()
 
 
@@ -507,4 +507,13 @@ def _(t):
     source = "check = createTypeChecker([('+', lambda node: isinstance(node, Call))])\n"
     code, _places = nezumi(source, fix=True, generate=_reply('not a name'))
     t.ok('def is_call(node):' in code)
+    t.end()
+
+
+@test('nezumi: chain: the model names what code cannot')
+def _(t):
+    source = "url = f'{path.read_text().strip()}/api'\n"
+    code, _places = nezumi(source, fix=True, generate=_reply('page'))
+    expected = "page = path.read_text().strip()\nurl = f'{page}/api'\n"
+    t.equal(code, expected)
     t.end()

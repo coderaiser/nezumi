@@ -6,6 +6,7 @@ from splin.operator import replace_with
 from nezumi.plugins._code import code_of, context_of, parenthesized, raw
 from nezumi.plugins._lambda import name_of, path_of
 from nezumi.plugins.extract_chain_from_f_string._evaluation import statement_to_split
+from nezumi.plugins.extract_chain_from_f_string._normalized import normalized_name
 from nezumi.plugins.extract_chain_from_f_string.prompt import build_prompt
 
 _MIN_DEPTH = 2
@@ -32,6 +33,7 @@ def report(path, options):
         'key': source,
         'style': 'variable',
         'mechanical': None,
+        'simple': normalized_name(raw(path)),
         'prompt': lambda avoid: build_prompt(context, source, avoid),
     }
 
