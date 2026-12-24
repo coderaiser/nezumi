@@ -1,5 +1,3 @@
-ignore = ["*/fixture/*"]
-
 [rules]
 "splin" = "on"
 "type-checker" = "on"

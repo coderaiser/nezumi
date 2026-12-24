@@ -22,7 +22,7 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = [
-    "splin>=0.17,<0.18",
+    "splin>=0.18",
     "llama-cpp-python==0.3.38",
     "huggingface_hub>=1.0",
     "tqdm>=4.66",
