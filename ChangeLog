@@ -1,3 +1,8 @@
+2026.12.24, v1.0.14
+
+feature:
+- 91657d1 nezumi: extract-chain-from-f-string: name a cleaning chain without the model
+
 2026.12.23, v1.0.13
 
 feature:
